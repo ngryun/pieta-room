@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>피에타의 빛 · 미켈란젤로 조각 방탈출</title>
+<meta name="description" content="미켈란젤로의 「피에타」를 빛과 시점으로 읽는 3D 미술 방탈출. 고등학교 미술 감상 수업용, 20분 안팎.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="피에타의 빛 · 미켈란젤로 조각 방탈출">
+<meta property="og:description" content="미켈란젤로의 「피에타」를 빛과 시점으로 읽는 3D 미술 방탈출. 고등학교 미술 감상 수업용, 20분 안팎.">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#0d0c0b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@500&family=Noto+Serif+KR:wght@600;900&family=Song+Myung&display=swap">
+<style>
+:root{
+  /* 팔레트: 불 꺼진 경당의 어둠, 대리석의 흰빛, 촛불의 금빛을 강조색으로, 벽 장식 돌의 검붉은 빛을 보조색으로 */
+  --ground:#0d0c0b; --panel:#191715; --panel-2:#23201d; --line:#35312c; --line-2:#5a5348;
+  --text:#efeae0; --muted:#b3ab9d; --marble:#f1ede4; --marble-ink:#26221d; --marble-mute:#6a6257; --marble-line:#cfc8ba;
+  --gold:#e3b560; --gold-hi:#f0c97e; --gold-ink:#20160a; --red:#b8604c; --ok:#a9cf8a; --alert:#ff9d86; --blue:#9db4d6;
+  --scrim:rgba(6,5,4,.82); --glass:rgba(13,12,11,.92);
+  --f-display:"Song Myung","Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;
+  --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --f-latin:"Cinzel","Trajan Pro","Times New Roman",serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--ground)}
+body{margin:0;background:var(--ground);color:var(--text);font-family:var(--f-body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.modal-open{overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+h1,h2,h3{text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line-2);background:transparent;color:var(--text);font-size:15px;transition:background .15s,border-color .15s;text-decoration:none;text-align:center;line-height:1.3}
+.btn:hover{border-color:var(--gold);background:rgba(227,181,96,.08)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-weight:700}
+.btn.primary:hover{background:var(--gold-hi)}
+.btn.on{border-color:var(--gold);color:var(--gold)}
+.btn.wide{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.lat{font-family:var(--f-latin);letter-spacing:.06em}
+.mono{font-family:var(--f-mono)}
+.stack{display:grid;gap:14px}
+
+/* ---------- 시작 화면 ---------- */
+.title{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
+.title .hero{position:relative;min-height:340px;background:#070605}
+.title .hero .vhost{position:absolute;inset:0}
+.title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,12,11,0) 60%,var(--ground) 100%);pointer-events:none}
+.title .side{padding:clamp(22px,4vw,56px) clamp(16px,4vw,52px);display:grid;align-content:center;gap:18px;max-width:640px}
+.kicker{font-family:var(--f-latin);letter-spacing:.22em;font-size:.8rem;color:var(--gold);text-transform:uppercase}
+.title h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.08;letter-spacing:.01em}
+.title .sub{font-size:1.06rem;color:var(--muted)}
+.title .story{border-left:2px solid var(--gold);padding:2px 0 2px 14px;color:var(--text);font-size:.98rem}
+.title .story small{display:block;color:var(--muted);margin-top:6px}
+.facts-line{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:.9rem}
+.facts-line b{color:var(--text);font-weight:400;font-family:var(--f-mono);font-size:.86rem}
+.start-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.start-card label{font-size:.9rem;color:var(--muted)}
+.start-card input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line-2);background:var(--ground);color:var(--text);padding:0 14px}
+.start-card .tiny{font-size:.82rem;color:var(--muted);line-height:1.5}
+@media (max-width:820px){
+  .title{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .title .hero{height:38vh;min-height:250px}
+  .title .hero::after{background:linear-gradient(180deg,rgba(13,12,11,0) 70%,var(--ground) 100%)}
+  .title .side{align-content:start;padding-top:6px}
+}
+
+/* ---------- 게임 화면 ---------- */
+.game{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+.topbar{background:var(--glass);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px 14px;min-height:56px;padding:6px max(12px,env(safe-area-inset-left,0px));flex-wrap:wrap;z-index:5}
+.brand{font-family:var(--f-display);font-size:1.25rem;white-space:nowrap;background:none;border:0;padding:0 4px;min-height:44px}
+.clock{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.candles{display:flex;gap:6px;align-items:flex-end;margin:0;padding:0;list-style:none}
+.candles li{width:10px;height:22px;border-radius:2px 2px 1px 1px;background:#4a453d;position:relative}
+.candles li.lit{background:#e9dfc8}
+.candles li.lit::before{content:"";position:absolute;left:50%;top:-11px;width:8px;height:11px;margin-left:-4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff2c2,#f0a53c 70%,rgba(240,165,60,0));box-shadow:0 0 10px 3px rgba(240,170,70,.45)}
+.topbar .sp{flex:1}
+.hbtn{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;font-size:14.5px;white-space:nowrap}
+.hbtn:hover{border-color:var(--gold)}
+.stagewrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);min-height:0}
+.viewcol{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0;background:#070605}
+.vhost{position:relative;min-height:0;overflow:hidden;background:#070605;touch-action:none}
+.vhost canvas.gl{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px;cursor:grab}
+.vhost canvas.gl:active{cursor:grabbing}
+.vhost .v2d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
+.vhost .v2d img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;transition:transform .2s}
+.vhost svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vhost svg.ov .hd{pointer-events:auto;cursor:grab;touch-action:none}
+.vhost .v2note{position:absolute;left:8px;top:8px;font-size:.78rem;color:var(--muted);background:rgba(7,6,5,.7);padding:3px 8px;border-radius:6px}
+.loadbox{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,6,5,.86);z-index:3;padding:16px;text-align:center}
+.loadbox .in{display:grid;gap:12px;max-width:420px;justify-items:center}
+.bar{width:min(300px,70vw);height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.vctl{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden}
+.seg button{min-height:44px;min-width:44px;padding:0 12px;border:0;background:transparent;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);font-weight:700}
+.pad{display:inline-flex;gap:4px}
+.pad button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line-2);background:transparent;font-size:16px;line-height:1;padding:0}
+.pad button:hover{border-color:var(--gold)}
+.readout{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);width:100%;text-align:center;line-height:1.3}
+.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px 18px 28px;display:grid;gap:14px;align-content:start;min-width:0}
+.panel h2{font-family:var(--f-display);font-weight:400;font-size:1.7rem;line-height:1.2}
+.panel .step-k{font-family:var(--f-mono);font-size:.8rem;color:var(--gold);letter-spacing:.04em}
+.task{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--panel-2)}
+.task.done{border-color:rgba(169,207,138,.5)}
+.task.cur{border-color:var(--gold)}
+.task .t-h{display:flex;gap:8px;align-items:baseline;font-weight:700}
+.task .t-h .mk{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);flex:none}
+.task.done .t-h .mk{color:var(--ok)}
+.fb{min-height:1.5em;font-size:.94rem}
+.fb.ok{color:var(--ok)} .fb.no{color:var(--alert)}
+.learn{background:var(--marble);color:var(--marble-ink);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.learn .lbl{font-family:var(--f-mono);font-size:.76rem;color:var(--marble-mute);letter-spacing:.05em}
+.learn b{font-weight:700}
+.learn .interp{font-size:.88rem;color:var(--marble-mute)}
+.fact{border:1px dashed var(--line-2);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:.94rem}
+.fact .lbl{font-family:var(--f-mono);font-size:.76rem;color:var(--gold);letter-spacing:.05em}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.sl label{font-size:.92rem}
+.sl output{font-family:var(--f-mono);font-size:.84rem;color:var(--muted);min-width:5.8em;text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-color:var(--gold)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;min-height:48px;padding:8px 14px;border-radius:12px;border:1px solid var(--line-2);background:transparent;line-height:1.4}
+.opt[aria-pressed="true"]{border-color:var(--gold);background:rgba(227,181,96,.12)}
+.opt .bx{flex:none;width:18px;height:18px;border-radius:4px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:12px}
+.opt[aria-pressed="true"] .bx{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.scard{border:1px solid var(--line-2);border-radius:10px;background:var(--marble);padding:4px;display:grid;gap:2px;justify-items:center;color:var(--marble-ink);min-height:44px}
+.scard img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.scard span{font-size:.82rem;font-weight:700}
+.scard[aria-pressed="true"]{outline:3px solid var(--gold);outline-offset:1px}
+.scard.done{opacity:.6}
+.band{background:linear-gradient(180deg,#e9e4d8,#d9d2c3);color:#3a352e;border-radius:6px;padding:12px 10px;text-align:center;font-family:var(--f-latin);font-weight:700;font-size:clamp(.78rem,2.1vw,1rem);letter-spacing:.08em;line-height:1.7;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(0,0,0,.18);transform:rotate(-1.2deg);word-spacing:.1em}
+.slots{display:grid;gap:8px}
+.slot{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px;align-items:center}
+.slot .w{font-family:var(--f-latin);font-weight:700;font-size:.9rem;letter-spacing:.05em;overflow-wrap:anywhere}
+.slot button{min-height:44px;border-radius:10px;border:1.5px dashed var(--line-2);background:transparent;padding:4px 10px;text-align:left}
+.slot button.full{border-style:solid;border-color:var(--gold);background:rgba(227,181,96,.1)}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.bank button{min-height:44px;padding:4px 14px;border-radius:10px;border:1px solid var(--line-2);background:var(--panel-2)}
+.bank button[aria-pressed="true"]{border-color:var(--gold);background:rgba(227,181,96,.18)}
+.bank button.used{opacity:.35}
+.gloss{font-size:.9rem;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0}
+.gloss dt{font-family:var(--f-latin);font-weight:700;font-size:.82rem;letter-spacing:.04em}
+.gloss dd{margin:0}
+.lock{display:flex;gap:8px;justify-content:center}
+.lock .dg{display:grid;justify-items:center;gap:2px}
+.lock .dg button{width:48px;height:44px;border-radius:8px;border:1px solid var(--line-2);background:transparent;font-size:14px}
+.lock .dg output{font-family:var(--f-mono);font-size:1.7rem;width:48px;height:52px;display:grid;place-items:center;border-radius:8px;background:var(--marble);color:var(--marble-ink)}
+.ortho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ortho figure{margin:0;display:grid;gap:4px;justify-items:center;font-size:.8rem;color:var(--muted)}
+.ortho .o{position:relative;width:100%;aspect-ratio:1;background:#efeae0;border-radius:8px;overflow:hidden}
+.ortho .o img{position:absolute;inset:0;width:100%;height:100%}
+.ortho .o i{position:absolute;border:2px solid #b0751a;background:rgba(227,181,96,.22)}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap}
+.photo-strip img{width:112px;border-radius:6px;border:1px solid var(--line-2)}
+@media (max-width:820px){
+  .game{height:auto;min-height:100dvh;display:block}
+  .topbar{position:sticky;top:0;background:var(--ground);flex-wrap:nowrap;gap:8px;min-height:57px}
+  .topbar .brand{display:none}
+  .candles{margin-left:4px}
+  .stagewrap{display:block}
+  .viewcol{position:sticky;top:57px;z-index:3;display:block}
+  .vhost{height:38vh;min-height:230px}
+  .panel{border-left:0;border-top:1px solid var(--line);overflow:visible;padding:14px 16px 40px}
+  .vctl{gap:4px 6px;padding:4px 6px}
+  .seg button{padding:0 9px;font-size:13.5px}
+  .brand{font-size:1.05rem}
+  .hbtn{padding:0 10px;font-size:13.5px}
+  .readout{display:none}
+}
+@media (max-width:820px) and (max-height:700px){.vhost{height:34vh;min-height:200px}}
+
+/* ---------- 엔딩 ---------- */
+.ending{max-width:860px;margin:0 auto;padding:26px 16px 60px;display:grid;gap:22px}
+.ending h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.15}
+.ending .pic{border-radius:14px;overflow:hidden;background:#070605;height:min(52vh,460px);position:relative}
+.ending .pic .vhost{position:absolute;inset:0}
+.epi{display:grid;gap:10px}
+.cert{background:var(--marble);color:var(--marble-ink);border-radius:14px;padding:20px 22px;display:grid;gap:10px;position:relative;overflow:hidden}
+.cert .head{font-family:var(--f-display);font-size:1.5rem}
+.cert dl{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0}
+.cert dt{color:var(--marble-mute);font-size:.9rem}
+.cert dd{margin:0;font-weight:700}
+.cert .stamp{position:absolute;right:16px;top:14px;font-family:var(--f-latin);font-weight:700;font-size:.74rem;letter-spacing:.14em;color:#8a5a14;border:2px solid #b0751a;border-radius:50%;width:84px;height:84px;display:grid;place-items:center;text-align:center;line-height:1.25;transform:rotate(8deg);opacity:.85}
+
+/* ---------- 겹쳐 뜨는 창 ---------- */
+.overlay{position:fixed;inset:0;background:var(--scrim);z-index:50;display:grid;place-items:center;padding:12px}
+.sheet{background:var(--panel);border:1px solid var(--line-2);border-radius:16px;width:min(880px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr)}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.sheet-head h2{font-family:var(--f-display);font-weight:400;font-size:1.5rem}
+.sheet-head .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:transparent;font-size:22px;line-height:1}
+.sheet-body{overflow-y:auto;padding:16px 18px 24px;display:grid;gap:14px;align-content:start}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:transparent}
+.tabs button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:700}
+.tg h3{font-family:var(--f-display);font-weight:400;font-size:1.2rem;margin-bottom:6px;color:var(--gold)}
+.tg ul,.tg ol{margin:0;padding-left:1.2em;display:grid;gap:5px}
+.tg details{border:1px solid var(--line-2);border-radius:12px;padding:10px 14px}
+.tg summary{cursor:pointer;min-height:32px;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:var(--panel-2);white-space:nowrap}
+.note-item{border-left:2px solid var(--gold);padding-left:12px}
+.note-item b{display:block}
+.hint{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.toasts{position:fixed;left:10px;top:66px;z-index:60;display:grid;gap:8px;width:min(calc(100vw - 20px),400px);pointer-events:none}
+.toast{background:var(--marble);color:var(--marble-ink);border-radius:12px;padding:10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.5);font-size:.95rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head">
+      <div><div class="kicker" id="sheet-kicker"></div><h2 id="sheet-title"></h2></div>
+      <button class="x" id="sheet-close" aria-label="닫기">×</button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/**
+ * GLTFLoader (three.js r128, examples/js/loaders/GLTFLoader.js), minified.
+ * @license
+ * Copyright 2010-2021 Three.js Authors
+ * SPDX-License-Identifier: MIT
+ * https://github.com/mrdoob/three.js/blob/r128/LICENSE
+ */
+if (window.THREE) {
+!function(){class e extends THREE.Loader{constructor(e){super(e),this.dracoLoader=null,this.ktx2Loader=null,this.meshoptDecoder=null,this.pluginCallbacks=[],this.register(function(e){return new o(e)}),this.register(function(e){return new a(e)}),this.register(function(e){return new l(e)}),this.register(function(e){return new i(e)}),this.register(function(e){return new n(e)}),this.register(function(e){return new c(e)})}load(e,t,s,n){const r=this;let o;o=""!==this.resourcePath?this.resourcePath:""!==this.path?this.path:THREE.LoaderUtils.extractUrlBase(e),this.manager.itemStart(e);const i=function(t){n?n(t):console.error(t),r.manager.itemError(e),r.manager.itemEnd(e)},a=new THREE.FileLoader(this.manager);a.setPath(this.path),a.setResponseType("arraybuffer"),a.setRequestHeader(this.requestHeader),a.setWithCredentials(this.withCredentials),a.load(e,function(s){try{r.parse(s,o,function(s){t(s),r.manager.itemEnd(e)},i)}catch(e){i(e)}},s,i)}setDRACOLoader(e){return this.dracoLoader=e,this}setDDSLoader(){throw new Error('THREE.GLTFLoader: "MSFT_texture_dds" no longer supported. Please update to "KHR_texture_basisu".')}setKTX2Loader(e){return this.ktx2Loader=e,this}setMeshoptDecoder(e){return this.meshoptDecoder=e,this}register(e){return-1===this.pluginCallbacks.indexOf(e)&&this.pluginCallbacks.push(e),this}unregister(e){return-1!==this.pluginCallbacks.indexOf(e)&&this.pluginCallbacks.splice(this.pluginCallbacks.indexOf(e),1),this}parse(e,t,n,o){let i;const a={},l={};if("string"==typeof e)i=e;else{if(THREE.LoaderUtils.decodeText(new Uint8Array(e,0,4))===u){try{a[s.KHR_BINARY_GLTF]=new d(e)}catch(e){return void(o&&o(e))}i=a[s.KHR_BINARY_GLTF].content}else i=THREE.LoaderUtils.decodeText(new Uint8Array(e))}const c=JSON.parse(i);if(void 0===c.asset||c.asset.version[0]<2)return void(o&&o(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported.")));const h=new X(c,{path:t||this.resourcePath||"",crossOrigin:this.crossOrigin,requestHeader:this.requestHeader,manager:this.manager,ktx2Loader:this.ktx2Loader,meshoptDecoder:this.meshoptDecoder});h.fileLoader.setRequestHeader(this.requestHeader);for(let e=0;e<this.pluginCallbacks.length;e++){const t=this.pluginCallbacks[e](h);l[t.name]=t,a[t.name]=!0}if(c.extensionsUsed)for(let e=0;e<c.extensionsUsed.length;++e){const t=c.extensionsUsed[e],n=c.extensionsRequired||[];switch(t){case s.KHR_MATERIALS_UNLIT:a[t]=new r;break;case s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS:a[t]=new E;break;case s.KHR_DRACO_MESH_COMPRESSION:a[t]=new m(c,this.dracoLoader);break;case s.KHR_TEXTURE_TRANSFORM:a[t]=new f;break;case s.KHR_MESH_QUANTIZATION:a[t]=new T;break;default:n.indexOf(t)>=0&&void 0===l[t]&&console.warn('THREE.GLTFLoader: Unknown extension "'+t+'".')}}h.setExtensions(a),h.setPlugins(l),h.parse(n,o)}}function t(){let e={};return{get:function(t){return e[t]},add:function(t,s){e[t]=s},remove:function(t){delete e[t]},removeAll:function(){e={}}}}const s={KHR_BINARY_GLTF:"KHR_binary_glTF",KHR_DRACO_MESH_COMPRESSION:"KHR_draco_mesh_compression",KHR_LIGHTS_PUNCTUAL:"KHR_lights_punctual",KHR_MATERIALS_CLEARCOAT:"KHR_materials_clearcoat",KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS:"KHR_materials_pbrSpecularGlossiness",KHR_MATERIALS_TRANSMISSION:"KHR_materials_transmission",KHR_MATERIALS_UNLIT:"KHR_materials_unlit",KHR_TEXTURE_BASISU:"KHR_texture_basisu",KHR_TEXTURE_TRANSFORM:"KHR_texture_transform",KHR_MESH_QUANTIZATION:"KHR_mesh_quantization",EXT_TEXTURE_WEBP:"EXT_texture_webp",EXT_MESHOPT_COMPRESSION:"EXT_meshopt_compression"};class n{constructor(e){this.parser=e,this.name=s.KHR_LIGHTS_PUNCTUAL,this.cache={refs:{},uses:{}}}_markDefs(){const e=this.parser,t=this.parser.json.nodes||[];for(let s=0,n=t.length;s<n;s++){const n=t[s];n.extensions&&n.extensions[this.name]&&void 0!==n.extensions[this.name].light&&e._addNodeRef(this.cache,n.extensions[this.name].light)}}_loadLight(e){const t=this.parser,s="light:"+e;let n=t.cache.get(s);if(n)return n;const r=t.json,o=((r.extensions&&r.extensions[this.name]||{}).lights||[])[e];let i;const a=new THREE.Color(16777215);void 0!==o.color&&a.fromArray(o.color);const l=void 0!==o.range?o.range:0;switch(o.type){case"directional":i=new THREE.DirectionalLight(a),i.target.position.set(0,0,-1),i.add(i.target);break;case"point":i=new THREE.PointLight(a),i.distance=l;break;case"spot":i=new THREE.SpotLight(a),i.distance=l,o.spot=o.spot||{},o.spot.innerConeAngle=void 0!==o.spot.innerConeAngle?o.spot.innerConeAngle:0,o.spot.outerConeAngle=void 0!==o.spot.outerConeAngle?o.spot.outerConeAngle:Math.PI/4,i.angle=o.spot.outerConeAngle,i.penumbra=1-o.spot.innerConeAngle/o.spot.outerConeAngle,i.target.position.set(0,0,-1),i.add(i.target);break;default:throw new Error("THREE.GLTFLoader: Unexpected light type: "+o.type)}return i.position.set(0,0,0),i.decay=2,void 0!==o.intensity&&(i.intensity=o.intensity),i.name=t.createUniqueName(o.name||"light_"+e),n=Promise.resolve(i),t.cache.add(s,n),n}createNodeAttachment(e){const t=this,s=this.parser,n=s.json.nodes[e],r=(n.extensions&&n.extensions[this.name]||{}).light;return void 0===r?null:this._loadLight(r).then(function(e){return s._getNodeRef(t.cache,r,e)})}}class r{constructor(){this.name=s.KHR_MATERIALS_UNLIT}getMaterialType(){return THREE.MeshBasicMaterial}extendParams(e,t,s){const n=[];e.color=new THREE.Color(1,1,1),e.opacity=1;const r=t.pbrMetallicRoughness;if(r){if(Array.isArray(r.baseColorFactor)){const t=r.baseColorFactor;e.color.fromArray(t),e.opacity=t[3]}void 0!==r.baseColorTexture&&n.push(s.assignTexture(e,"map",r.baseColorTexture))}return Promise.all(n)}}class o{constructor(e){this.parser=e,this.name=s.KHR_MATERIALS_CLEARCOAT}getMaterialType(e){const t=this.parser.json.materials[e];return t.extensions&&t.extensions[this.name]?THREE.MeshPhysicalMaterial:null}extendMaterialParams(e,t){const s=this.parser,n=s.json.materials[e];if(!n.extensions||!n.extensions[this.name])return Promise.resolve();const r=[],o=n.extensions[this.name];if(void 0!==o.clearcoatFactor&&(t.clearcoat=o.clearcoatFactor),void 0!==o.clearcoatTexture&&r.push(s.assignTexture(t,"clearcoatMap",o.clearcoatTexture)),void 0!==o.clearcoatRoughnessFactor&&(t.clearcoatRoughness=o.clearcoatRoughnessFactor),void 0!==o.clearcoatRoughnessTexture&&r.push(s.assignTexture(t,"clearcoatRoughnessMap",o.clearcoatRoughnessTexture)),void 0!==o.clearcoatNormalTexture&&(r.push(s.assignTexture(t,"clearcoatNormalMap",o.clearcoatNormalTexture)),void 0!==o.clearcoatNormalTexture.scale)){const e=o.clearcoatNormalTexture.scale;t.clearcoatNormalScale=new THREE.Vector2(e,-e)}return Promise.all(r)}}class i{constructor(e){this.parser=e,this.name=s.KHR_MATERIALS_TRANSMISSION}getMaterialType(e){const t=this.parser.json.materials[e];return t.extensions&&t.extensions[this.name]?THREE.MeshPhysicalMaterial:null}extendMaterialParams(e,t){const s=this.parser,n=s.json.materials[e];if(!n.extensions||!n.extensions[this.name])return Promise.resolve();const r=[],o=n.extensions[this.name];return void 0!==o.transmissionFactor&&(t.transmission=o.transmissionFactor),void 0!==o.transmissionTexture&&r.push(s.assignTexture(t,"transmissionMap",o.transmissionTexture)),Promise.all(r)}}class a{constructor(e){this.parser=e,this.name=s.KHR_TEXTURE_BASISU}loadTexture(e){const t=this.parser,s=t.json,n=s.textures[e];if(!n.extensions||!n.extensions[this.name])return null;const r=n.extensions[this.name],o=s.images[r.source],i=t.options.ktx2Loader;if(!i){if(s.extensionsRequired&&s.extensionsRequired.indexOf(this.name)>=0)throw new Error("THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures");return null}return t.loadTextureImage(e,o,i)}}class l{constructor(e){this.parser=e,this.name=s.EXT_TEXTURE_WEBP,this.isSupported=null}loadTexture(e){const t=this.name,s=this.parser,n=s.json,r=n.textures[e];if(!r.extensions||!r.extensions[t])return null;const o=r.extensions[t],i=n.images[o.source];let a=s.textureLoader;if(i.uri){const e=s.options.manager.getHandler(i.uri);null!==e&&(a=e)}return this.detectSupport().then(function(r){if(r)return s.loadTextureImage(e,i,a);if(n.extensionsRequired&&n.extensionsRequired.indexOf(t)>=0)throw new Error("THREE.GLTFLoader: WebP required by asset but unsupported.");return s.loadTexture(e)})}detectSupport(){return this.isSupported||(this.isSupported=new Promise(function(e){const t=new Image;t.src="data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA",t.onload=t.onerror=function(){e(1===t.height)}})),this.isSupported}}class c{constructor(e){this.name=s.EXT_MESHOPT_COMPRESSION,this.parser=e}loadBufferView(e){const t=this.parser.json,s=t.bufferViews[e];if(s.extensions&&s.extensions[this.name]){const e=s.extensions[this.name],n=this.parser.getDependency("buffer",e.buffer),r=this.parser.options.meshoptDecoder;if(!r||!r.supported){if(t.extensionsRequired&&t.extensionsRequired.indexOf(this.name)>=0)throw new Error("THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files");return null}return Promise.all([n,r.ready]).then(function(t){const s=e.byteOffset||0,n=e.byteLength||0,o=e.count,i=e.byteStride,a=new ArrayBuffer(o*i),l=new Uint8Array(t[0],s,n);return r.decodeGltfBuffer(new Uint8Array(a),o,i,l,e.mode,e.filter),a})}return null}}const u="glTF",h=1313821514,p=5130562;class d{constructor(e){this.name=s.KHR_BINARY_GLTF,this.content=null,this.body=null;const t=new DataView(e,0,12);if(this.header={magic:THREE.LoaderUtils.decodeText(new Uint8Array(e.slice(0,4))),version:t.getUint32(4,!0),length:t.getUint32(8,!0)},this.header.magic!==u)throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");if(this.header.version<2)throw new Error("THREE.GLTFLoader: Legacy binary file detected.");const n=this.header.length-12,r=new DataView(e,12);let o=0;for(;o<n;){const t=r.getUint32(o,!0);o+=4;const s=r.getUint32(o,!0);if(o+=4,s===h){const s=new Uint8Array(e,12+o,t);this.content=THREE.LoaderUtils.decodeText(s)}else if(s===p){const s=12+o;this.body=e.slice(s,s+t)}o+=t}if(null===this.content)throw new Error("THREE.GLTFLoader: JSON content not found.")}}class m{constructor(e,t){if(!t)throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");this.name=s.KHR_DRACO_MESH_COMPRESSION,this.json=e,this.dracoLoader=t,this.dracoLoader.preload()}decodePrimitive(e,t){const s=this.json,n=this.dracoLoader,r=e.extensions[this.name].bufferView,o=e.extensions[this.name].attributes,i={},a={},l={};for(const e in o){const t=I[e]||e.toLowerCase();i[t]=o[e]}for(const t in e.attributes){const n=I[t]||t.toLowerCase();if(void 0!==o[t]){const r=s.accessors[e.attributes[t]],o=_[r.componentType];l[n]=o,a[n]=!0===r.normalized}}return t.getDependency("bufferView",r).then(function(e){return new Promise(function(t){n.decodeDracoFile(e,function(e){for(const t in e.attributes){const s=e.attributes[t],n=a[t];void 0!==n&&(s.normalized=n)}t(e)},i,l)})})}}class f{constructor(){this.name=s.KHR_TEXTURE_TRANSFORM}extendTexture(e,t){return e=e.clone(),void 0!==t.offset&&e.offset.fromArray(t.offset),void 0!==t.rotation&&(e.rotation=t.rotation),void 0!==t.scale&&e.repeat.fromArray(t.scale),void 0!==t.texCoord&&console.warn('THREE.GLTFLoader: Custom UV sets in "'+this.name+'" extension not yet supported.'),e.needsUpdate=!0,e}}class g extends THREE.MeshStandardMaterial{constructor(e){super(),this.isGLTFSpecularGlossinessMaterial=!0;const t=["#ifdef USE_SPECULARMAP","\tuniform sampler2D specularMap;","#endif"].join("\n"),s=["#ifdef USE_GLOSSINESSMAP","\tuniform sampler2D glossinessMap;","#endif"].join("\n"),n=["vec3 specularFactor = specular;","#ifdef USE_SPECULARMAP","\tvec4 texelSpecular = texture2D( specularMap, vUv );","\ttexelSpecular = sRGBToLinear( texelSpecular );","\t// reads channel RGB, compatible with a glTF Specular-Glossiness (RGBA) texture","\tspecularFactor *= texelSpecular.rgb;","#endif"].join("\n"),r=["float glossinessFactor = glossiness;","#ifdef USE_GLOSSINESSMAP","\tvec4 texelGlossiness = texture2D( glossinessMap, vUv );","\t// reads channel A, compatible with a glTF Specular-Glossiness (RGBA) texture","\tglossinessFactor *= texelGlossiness.a;","#endif"].join("\n"),o=["PhysicalMaterial material;","material.diffuseColor = diffuseColor.rgb * ( 1. - max( specularFactor.r, max( specularFactor.g, specularFactor.b ) ) );","vec3 dxy = max( abs( dFdx( geometryNormal ) ), abs( dFdy( geometryNormal ) ) );","float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );","material.specularRoughness = max( 1.0 - glossinessFactor, 0.0525 ); // 0.0525 corresponds to the base mip of a 256 cubemap.","material.specularRoughness += geometryRoughness;","material.specularRoughness = min( material.specularRoughness, 1.0 );","material.specularColor = specularFactor;"].join("\n"),i={specular:{value:(new THREE.Color).setHex(16777215)},glossiness:{value:1},specularMap:{value:null},glossinessMap:{value:null}};this._extraUniforms=i,this.onBeforeCompile=function(e){for(const t in i)e.uniforms[t]=i[t];e.fragmentShader=e.fragmentShader.replace("uniform float roughness;","uniform vec3 specular;").replace("uniform float metalness;","uniform float glossiness;").replace("#include <roughnessmap_pars_fragment>",t).replace("#include <metalnessmap_pars_fragment>",s).replace("#include <roughnessmap_fragment>",n).replace("#include <metalnessmap_fragment>",r).replace("#include <lights_physical_fragment>",o)},Object.defineProperties(this,{specular:{get:function(){return i.specular.value},set:function(e){i.specular.value=e}},specularMap:{get:function(){return i.specularMap.value},set:function(e){i.specularMap.value=e,e?this.defines.USE_SPECULARMAP="":delete this.defines.USE_SPECULARMAP}},glossiness:{get:function(){return i.glossiness.value},set:function(e){i.glossiness.value=e}},glossinessMap:{get:function(){return i.glossinessMap.value},set:function(e){i.glossinessMap.value=e,e?(this.defines.USE_GLOSSINESSMAP="",this.defines.USE_UV=""):(delete this.defines.USE_GLOSSINESSMAP,delete this.defines.USE_UV)}}}),delete this.metalness,delete this.roughness,delete this.metalnessMap,delete this.roughnessMap,this.setValues(e)}copy(e){return super.copy(e),this.specularMap=e.specularMap,this.specular.copy(e.specular),this.glossinessMap=e.glossinessMap,this.glossiness=e.glossiness,delete this.metalness,delete this.roughness,delete this.metalnessMap,delete this.roughnessMap,this}}class E{constructor(){this.name=s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS,this.specularGlossinessParams=["color","map","lightMap","lightMapIntensity","aoMap","aoMapIntensity","emissive","emissiveIntensity","emissiveMap","bumpMap","bumpScale","normalMap","normalMapType","displacementMap","displacementScale","displacementBias","specularMap","specular","glossinessMap","glossiness","alphaMap","envMap","envMapIntensity","refractionRatio"]}getMaterialType(){return g}extendParams(e,t,s){const n=t.extensions[this.name];e.color=new THREE.Color(1,1,1),e.opacity=1;const r=[];if(Array.isArray(n.diffuseFactor)){const t=n.diffuseFactor;e.color.fromArray(t),e.opacity=t[3]}if(void 0!==n.diffuseTexture&&r.push(s.assignTexture(e,"map",n.diffuseTexture)),e.emissive=new THREE.Color(0,0,0),e.glossiness=void 0!==n.glossinessFactor?n.glossinessFactor:1,e.specular=new THREE.Color(1,1,1),Array.isArray(n.specularFactor)&&e.specular.fromArray(n.specularFactor),void 0!==n.specularGlossinessTexture){const t=n.specularGlossinessTexture;r.push(s.assignTexture(e,"glossinessMap",t)),r.push(s.assignTexture(e,"specularMap",t))}return Promise.all(r)}createMaterial(e){const t=new g(e);return t.fog=!0,t.color=e.color,t.map=void 0===e.map?null:e.map,t.lightMap=null,t.lightMapIntensity=1,t.aoMap=void 0===e.aoMap?null:e.aoMap,t.aoMapIntensity=1,t.emissive=e.emissive,t.emissiveIntensity=1,t.emissiveMap=void 0===e.emissiveMap?null:e.emissiveMap,t.bumpMap=void 0===e.bumpMap?null:e.bumpMap,t.bumpScale=1,t.normalMap=void 0===e.normalMap?null:e.normalMap,t.normalMapType=THREE.TangentSpaceNormalMap,e.normalScale&&(t.normalScale=e.normalScale),t.displacementMap=null,t.displacementScale=1,t.displacementBias=0,t.specularMap=void 0===e.specularMap?null:e.specularMap,t.specular=e.specular,t.glossinessMap=void 0===e.glossinessMap?null:e.glossinessMap,t.glossiness=e.glossiness,t.alphaMap=null,t.envMap=void 0===e.envMap?null:e.envMap,t.envMapIntensity=1,t.refractionRatio=.98,t}}class T{constructor(){this.name=s.KHR_MESH_QUANTIZATION}}class R extends THREE.Interpolant{constructor(e,t,s,n){super(e,t,s,n)}copySampleValue_(e){const t=this.resultBuffer,s=this.sampleValues,n=this.valueSize,r=e*n*3+n;for(let e=0;e!==n;e++)t[e]=s[r+e];return t}}R.prototype.beforeStart_=R.prototype.copySampleValue_,R.prototype.afterEnd_=R.prototype.copySampleValue_,R.prototype.interpolate_=function(e,t,s,n){const r=this.resultBuffer,o=this.sampleValues,i=this.valueSize,a=2*i,l=3*i,c=n-t,u=(s-t)/c,h=u*u,p=h*u,d=e*l,m=d-l,f=-2*p+3*h,g=p-h,E=1-f,T=g-h+u;for(let e=0;e!==i;e++){const t=o[m+e+i],s=o[m+e+a]*c,n=o[d+e+i],l=o[d+e]*c;r[e]=E*t+T*s+f*n+g*l}return r};const x=0,M=1,v=2,S=3,y=4,A=5,H=6,_={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},w={9728:THREE.NearestFilter,9729:THREE.LinearFilter,9984:THREE.NearestMipmapNearestFilter,9985:THREE.LinearMipmapNearestFilter,9986:THREE.NearestMipmapLinearFilter,9987:THREE.LinearMipmapLinearFilter},L={33071:THREE.ClampToEdgeWrapping,33648:THREE.MirroredRepeatWrapping,10497:THREE.RepeatWrapping},b={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT2:4,MAT3:9,MAT4:16},I={POSITION:"position",NORMAL:"normal",TANGENT:"tangent",TEXCOORD_0:"uv",TEXCOORD_1:"uv2",COLOR_0:"color",WEIGHTS_0:"skinWeight",JOINTS_0:"skinIndex"},P={scale:"scale",translation:"position",rotation:"quaternion",weights:"morphTargetInfluences"},N={CUBICSPLINE:void 0,LINEAR:THREE.InterpolateLinear,STEP:THREE.InterpolateDiscrete},C="OPAQUE",O="MASK",F="BLEND";function U(e,t){return"string"!=typeof e||""===e?"":(/^https?:\/\//i.test(t)&&/^\//.test(e)&&(t=t.replace(/(^https?:\/\/[^\/]+).*/i,"$1")),/^(https?:)?\/\//i.test(e)||/^data:.*,.*$/i.test(e)||/^blob:.*$/i.test(e)?e:t+e)}function k(e){return void 0===e.DefaultMaterial&&(e.DefaultMaterial=new THREE.MeshStandardMaterial({color:16777215,emissive:0,metalness:1,roughness:1,transparent:!1,depthTest:!0,side:THREE.FrontSide})),e.DefaultMaterial}function D(e,t,s){for(const n in s.extensions)void 0===e[n]&&(t.userData.gltfExtensions=t.userData.gltfExtensions||{},t.userData.gltfExtensions[n]=s.extensions[n])}function G(e,t){void 0!==t.extras&&("object"==typeof t.extras?Object.assign(e.userData,t.extras):console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, "+t.extras))}function B(e,t){if(e.updateMorphTargets(),void 0!==t.weights)for(let s=0,n=t.weights.length;s<n;s++)e.morphTargetInfluences[s]=t.weights[s];if(t.extras&&Array.isArray(t.extras.targetNames)){const s=t.extras.targetNames;if(e.morphTargetInfluences.length===s.length){e.morphTargetDictionary={};for(let t=0,n=s.length;t<n;t++)e.morphTargetDictionary[s[t]]=t}else console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.")}}function j(e){const t=e.extensions&&e.extensions[s.KHR_DRACO_MESH_COMPRESSION];let n;return n=t?"draco:"+t.bufferView+":"+t.indices+":"+K(t.attributes):e.indices+":"+K(e.attributes)+":"+e.mode,n}function K(e){let t="";const s=Object.keys(e).sort();for(let n=0,r=s.length;n<r;n++)t+=s[n]+":"+e[s[n]]+";";return t}function V(e){switch(e){case Int8Array:return 1/127;case Uint8Array:return 1/255;case Int16Array:return 1/32767;case Uint16Array:return 1/65535;default:throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.")}}class X{constructor(e={},s={}){this.json=e,this.extensions={},this.plugins={},this.options=s,this.cache=new t,this.associations=new Map,this.primitiveCache={},this.meshCache={refs:{},uses:{}},this.cameraCache={refs:{},uses:{}},this.lightCache={refs:{},uses:{}},this.nodeNamesUsed={},"undefined"!=typeof createImageBitmap&&!1===/Firefox/.test(navigator.userAgent)?this.textureLoader=new THREE.ImageBitmapLoader(this.options.manager):this.textureLoader=new THREE.TextureLoader(this.options.manager),this.textureLoader.setCrossOrigin(this.options.crossOrigin),this.textureLoader.setRequestHeader(this.options.requestHeader),this.fileLoader=new THREE.FileLoader(this.options.manager),this.fileLoader.setResponseType("arraybuffer"),"use-credentials"===this.options.crossOrigin&&this.fileLoader.setWithCredentials(!0)}setExtensions(e){this.extensions=e}setPlugins(e){this.plugins=e}parse(e,t){const s=this,n=this.json,r=this.extensions;this.cache.removeAll(),this._invokeAll(function(e){return e._markDefs&&e._markDefs()}),Promise.all(this._invokeAll(function(e){return e.beforeRoot&&e.beforeRoot()})).then(function(){return Promise.all([s.getDependencies("scene"),s.getDependencies("animation"),s.getDependencies("camera")])}).then(function(t){const o={scene:t[0][n.scene||0],scenes:t[0],animations:t[1],cameras:t[2],asset:n.asset,parser:s,userData:{}};D(r,o,n),G(o,n),Promise.all(s._invokeAll(function(e){return e.afterRoot&&e.afterRoot(o)})).then(function(){e(o)})}).catch(t)}_markDefs(){const e=this.json.nodes||[],t=this.json.skins||[],s=this.json.meshes||[];for(let s=0,n=t.length;s<n;s++){const n=t[s].joints;for(let t=0,s=n.length;t<s;t++)e[n[t]].isBone=!0}for(let t=0,n=e.length;t<n;t++){const n=e[t];void 0!==n.mesh&&(this._addNodeRef(this.meshCache,n.mesh),void 0!==n.skin&&(s[n.mesh].isSkinnedMesh=!0)),void 0!==n.camera&&this._addNodeRef(this.cameraCache,n.camera)}}_addNodeRef(e,t){void 0!==t&&(void 0===e.refs[t]&&(e.refs[t]=e.uses[t]=0),e.refs[t]++)}_getNodeRef(e,t,s){if(e.refs[t]<=1)return s;const n=s.clone();return n.name+="_instance_"+e.uses[t]++,n}_invokeOne(e){const t=Object.values(this.plugins);t.push(this);for(let s=0;s<t.length;s++){const n=e(t[s]);if(n)return n}return null}_invokeAll(e){const t=Object.values(this.plugins);t.unshift(this);const s=[];for(let n=0;n<t.length;n++){const r=e(t[n]);r&&s.push(r)}return s}getDependency(e,t){const s=e+":"+t;let n=this.cache.get(s);if(!n){switch(e){case"scene":n=this.loadScene(t);break;case"node":n=this.loadNode(t);break;case"mesh":n=this._invokeOne(function(e){return e.loadMesh&&e.loadMesh(t)});break;case"accessor":n=this.loadAccessor(t);break;case"bufferView":n=this._invokeOne(function(e){return e.loadBufferView&&e.loadBufferView(t)});break;case"buffer":n=this.loadBuffer(t);break;case"material":n=this._invokeOne(function(e){return e.loadMaterial&&e.loadMaterial(t)});break;case"texture":n=this._invokeOne(function(e){return e.loadTexture&&e.loadTexture(t)});break;case"skin":n=this.loadSkin(t);break;case"animation":n=this.loadAnimation(t);break;case"camera":n=this.loadCamera(t);break;default:throw new Error("Unknown type: "+e)}this.cache.add(s,n)}return n}getDependencies(e){let t=this.cache.get(e);if(!t){const s=this,n=this.json[e+("mesh"===e?"es":"s")]||[];t=Promise.all(n.map(function(t,n){return s.getDependency(e,n)})),this.cache.add(e,t)}return t}loadBuffer(e){const t=this.json.buffers[e],n=this.fileLoader;if(t.type&&"arraybuffer"!==t.type)throw new Error("THREE.GLTFLoader: "+t.type+" buffer type is not supported.");if(void 0===t.uri&&0===e)return Promise.resolve(this.extensions[s.KHR_BINARY_GLTF].body);const r=this.options;return new Promise(function(e,s){n.load(U(t.uri,r.path),e,void 0,function(){s(new Error('THREE.GLTFLoader: Failed to load buffer "'+t.uri+'".'))})})}loadBufferView(e){const t=this.json.bufferViews[e];return this.getDependency("buffer",t.buffer).then(function(e){const s=t.byteLength||0,n=t.byteOffset||0;return e.slice(n,n+s)})}loadAccessor(e){const t=this,s=this.json,n=this.json.accessors[e];if(void 0===n.bufferView&&void 0===n.sparse)return Promise.resolve(null);const r=[];return void 0!==n.bufferView?r.push(this.getDependency("bufferView",n.bufferView)):r.push(null),void 0!==n.sparse&&(r.push(this.getDependency("bufferView",n.sparse.indices.bufferView)),r.push(this.getDependency("bufferView",n.sparse.values.bufferView))),Promise.all(r).then(function(e){const r=e[0],o=b[n.type],i=_[n.componentType],a=i.BYTES_PER_ELEMENT,l=a*o,c=n.byteOffset||0,u=void 0!==n.bufferView?s.bufferViews[n.bufferView].byteStride:void 0,h=!0===n.normalized;let p,d;if(u&&u!==l){const e=Math.floor(c/u),s="InterleavedBuffer:"+n.bufferView+":"+n.componentType+":"+e+":"+n.count;let l=t.cache.get(s);l||(p=new i(r,e*u,n.count*u/a),l=new THREE.InterleavedBuffer(p,u/a),t.cache.add(s,l)),d=new THREE.InterleavedBufferAttribute(l,o,c%u/a,h)}else p=null===r?new i(n.count*o):new i(r,c,n.count*o),d=new THREE.BufferAttribute(p,o,h);if(void 0!==n.sparse){const t=b.SCALAR,s=_[n.sparse.indices.componentType],a=n.sparse.indices.byteOffset||0,l=n.sparse.values.byteOffset||0,c=new s(e[1],a,n.sparse.count*t),u=new i(e[2],l,n.sparse.count*o);null!==r&&(d=new THREE.BufferAttribute(d.array.slice(),d.itemSize,d.normalized));for(let e=0,t=c.length;e<t;e++){const t=c[e];if(d.setX(t,u[e*o]),o>=2&&d.setY(t,u[e*o+1]),o>=3&&d.setZ(t,u[e*o+2]),o>=4&&d.setW(t,u[e*o+3]),o>=5)throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse THREE.BufferAttribute.")}}return d})}loadTexture(e){const t=this.json,s=this.options,n=t.textures[e],r=t.images[n.source];let o=this.textureLoader;if(r.uri){const e=s.manager.getHandler(r.uri);null!==e&&(o=e)}return this.loadTextureImage(e,r,o)}loadTextureImage(e,t,s){const n=this,r=this.json,o=this.options,i=r.textures[e],a=self.URL||self.webkitURL;let l=t.uri,c=!1,u=!0;if("image/jpeg"===t.mimeType&&(u=!1),void 0!==t.bufferView)l=n.getDependency("bufferView",t.bufferView).then(function(e){if("image/png"===t.mimeType){const t=new DataView(e,25,1).getUint8(0,!1);u=6===t||4===t||3===t}c=!0;const s=new Blob([e],{type:t.mimeType});return l=a.createObjectURL(s),l});else if(void 0===t.uri)throw new Error("THREE.GLTFLoader: Image "+e+" is missing URI and bufferView");return Promise.resolve(l).then(function(e){return new Promise(function(t,n){let r=t;!0===s.isImageBitmapLoader&&(r=function(e){t(new THREE.CanvasTexture(e))}),s.load(U(e,o.path),r,void 0,n)})}).then(function(t){!0===c&&a.revokeObjectURL(l),t.flipY=!1,i.name&&(t.name=i.name),u||(t.format=THREE.RGBFormat);const s=(r.samplers||{})[i.sampler]||{};return t.magFilter=w[s.magFilter]||THREE.LinearFilter,t.minFilter=w[s.minFilter]||THREE.LinearMipmapLinearFilter,t.wrapS=L[s.wrapS]||THREE.RepeatWrapping,t.wrapT=L[s.wrapT]||THREE.RepeatWrapping,n.associations.set(t,{type:"textures",index:e}),t})}assignTexture(e,t,n){const r=this;return this.getDependency("texture",n.index).then(function(o){if(void 0===n.texCoord||0==n.texCoord||"aoMap"===t&&1==n.texCoord||console.warn("THREE.GLTFLoader: Custom UV set "+n.texCoord+" for texture "+t+" not yet supported."),r.extensions[s.KHR_TEXTURE_TRANSFORM]){const e=void 0!==n.extensions?n.extensions[s.KHR_TEXTURE_TRANSFORM]:void 0;if(e){const t=r.associations.get(o);o=r.extensions[s.KHR_TEXTURE_TRANSFORM].extendTexture(o,e),r.associations.set(o,t)}}e[t]=o})}assignFinalMaterial(e){const t=e.geometry;let s=e.material;const n=void 0!==t.attributes.tangent,r=void 0!==t.attributes.color,o=void 0===t.attributes.normal,i=!0===e.isSkinnedMesh,a=Object.keys(t.morphAttributes).length>0,l=a&&void 0!==t.morphAttributes.normal;if(e.isPoints){const e="PointsMaterial:"+s.uuid;let t=this.cache.get(e);t||(t=new THREE.PointsMaterial,THREE.Material.prototype.copy.call(t,s),t.color.copy(s.color),t.map=s.map,t.sizeAttenuation=!1,this.cache.add(e,t)),s=t}else if(e.isLine){const e="LineBasicMaterial:"+s.uuid;let t=this.cache.get(e);t||(t=new THREE.LineBasicMaterial,THREE.Material.prototype.copy.call(t,s),t.color.copy(s.color),this.cache.add(e,t)),s=t}if(n||r||o||i||a){let e="ClonedMaterial:"+s.uuid+":";s.isGLTFSpecularGlossinessMaterial&&(e+="specular-glossiness:"),i&&(e+="skinning:"),n&&(e+="vertex-tangents:"),r&&(e+="vertex-colors:"),o&&(e+="flat-shading:"),a&&(e+="morph-targets:"),l&&(e+="morph-normals:");let t=this.cache.get(e);t||(t=s.clone(),i&&(t.skinning=!0),r&&(t.vertexColors=!0),o&&(t.flatShading=!0),a&&(t.morphTargets=!0),l&&(t.morphNormals=!0),n&&(t.vertexTangents=!0,t.normalScale&&(t.normalScale.y*=-1),t.clearcoatNormalScale&&(t.clearcoatNormalScale.y*=-1)),this.cache.add(e,t),this.associations.set(t,this.associations.get(s))),s=t}s.aoMap&&void 0===t.attributes.uv2&&void 0!==t.attributes.uv&&t.setAttribute("uv2",t.attributes.uv),e.material=s}getMaterialType(){return THREE.MeshStandardMaterial}loadMaterial(e){const t=this,n=this.json,r=this.extensions,o=n.materials[e];let i;const a={},l=o.extensions||{},c=[];if(l[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS]){const e=r[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS];i=e.getMaterialType(),c.push(e.extendParams(a,o,t))}else if(l[s.KHR_MATERIALS_UNLIT]){const e=r[s.KHR_MATERIALS_UNLIT];i=e.getMaterialType(),c.push(e.extendParams(a,o,t))}else{const s=o.pbrMetallicRoughness||{};if(a.color=new THREE.Color(1,1,1),a.opacity=1,Array.isArray(s.baseColorFactor)){const e=s.baseColorFactor;a.color.fromArray(e),a.opacity=e[3]}void 0!==s.baseColorTexture&&c.push(t.assignTexture(a,"map",s.baseColorTexture)),a.metalness=void 0!==s.metallicFactor?s.metallicFactor:1,a.roughness=void 0!==s.roughnessFactor?s.roughnessFactor:1,void 0!==s.metallicRoughnessTexture&&(c.push(t.assignTexture(a,"metalnessMap",s.metallicRoughnessTexture)),c.push(t.assignTexture(a,"roughnessMap",s.metallicRoughnessTexture))),i=this._invokeOne(function(t){return t.getMaterialType&&t.getMaterialType(e)}),c.push(Promise.all(this._invokeAll(function(t){return t.extendMaterialParams&&t.extendMaterialParams(e,a)})))}!0===o.doubleSided&&(a.side=THREE.DoubleSide);const u=o.alphaMode||C;return u===F?(a.transparent=!0,a.depthWrite=!1):(a.transparent=!1,u===O&&(a.alphaTest=void 0!==o.alphaCutoff?o.alphaCutoff:.5)),void 0!==o.normalTexture&&i!==THREE.MeshBasicMaterial&&(c.push(t.assignTexture(a,"normalMap",o.normalTexture)),a.normalScale=new THREE.Vector2(1,-1),void 0!==o.normalTexture.scale&&a.normalScale.set(o.normalTexture.scale,-o.normalTexture.scale)),void 0!==o.occlusionTexture&&i!==THREE.MeshBasicMaterial&&(c.push(t.assignTexture(a,"aoMap",o.occlusionTexture)),void 0!==o.occlusionTexture.strength&&(a.aoMapIntensity=o.occlusionTexture.strength)),void 0!==o.emissiveFactor&&i!==THREE.MeshBasicMaterial&&(a.emissive=(new THREE.Color).fromArray(o.emissiveFactor)),void 0!==o.emissiveTexture&&i!==THREE.MeshBasicMaterial&&c.push(t.assignTexture(a,"emissiveMap",o.emissiveTexture)),Promise.all(c).then(function(){let n;return n=i===g?r[s.KHR_MATERIALS_PBR_SPECULAR_GLOSSINESS].createMaterial(a):new i(a),o.name&&(n.name=o.name),n.map&&(n.map.encoding=THREE.sRGBEncoding),n.emissiveMap&&(n.emissiveMap.encoding=THREE.sRGBEncoding),G(n,o),t.associations.set(n,{type:"materials",index:e}),o.extensions&&D(r,n,o),n})}createUniqueName(e){const t=THREE.PropertyBinding.sanitizeNodeName(e||"");let s=t;for(let e=1;this.nodeNamesUsed[s];++e)s=t+"_"+e;return this.nodeNamesUsed[s]=!0,s}loadGeometries(e){const t=this,n=this.extensions,r=this.primitiveCache;function o(e){return n[s.KHR_DRACO_MESH_COMPRESSION].decodePrimitive(e,t).then(function(s){return z(s,e,t)})}const i=[];for(let n=0,a=e.length;n<a;n++){const a=e[n],l=j(a),c=r[l];if(c)i.push(c.promise);else{let e;e=a.extensions&&a.extensions[s.KHR_DRACO_MESH_COMPRESSION]?o(a):z(new THREE.BufferGeometry,a,t),r[l]={primitive:a,promise:e},i.push(e)}}return Promise.all(i)}loadMesh(e){const t=this,s=this.json,n=this.extensions,r=s.meshes[e],o=r.primitives,i=[];for(let e=0,t=o.length;e<t;e++){const t=void 0===o[e].material?k(this.cache):this.getDependency("material",o[e].material);i.push(t)}return i.push(t.loadGeometries(o)),Promise.all(i).then(function(s){const i=s.slice(0,s.length-1),a=s[s.length-1],l=[];for(let s=0,c=a.length;s<c;s++){const c=a[s],u=o[s];let h;const p=i[s];if(u.mode===y||u.mode===A||u.mode===H||void 0===u.mode)h=!0===r.isSkinnedMesh?new THREE.SkinnedMesh(c,p):new THREE.Mesh(c,p),!0!==h.isSkinnedMesh||h.geometry.attributes.skinWeight.normalized||h.normalizeSkinWeights(),u.mode===A?h.geometry=W(h.geometry,THREE.TriangleStripDrawMode):u.mode===H&&(h.geometry=W(h.geometry,THREE.TriangleFanDrawMode));else if(u.mode===M)h=new THREE.LineSegments(c,p);else if(u.mode===S)h=new THREE.Line(c,p);else if(u.mode===v)h=new THREE.LineLoop(c,p);else{if(u.mode!==x)throw new Error("THREE.GLTFLoader: Primitive mode unsupported: "+u.mode);h=new THREE.Points(c,p)}Object.keys(h.geometry.morphAttributes).length>0&&B(h,r),h.name=t.createUniqueName(r.name||"mesh_"+e),G(h,r),u.extensions&&D(n,h,u),t.assignFinalMaterial(h),l.push(h)}if(1===l.length)return l[0];const c=new THREE.Group;for(let e=0,t=l.length;e<t;e++)c.add(l[e]);return c})}loadCamera(e){let t;const s=this.json.cameras[e],n=s[s.type];if(n)return"perspective"===s.type?t=new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(n.yfov),n.aspectRatio||1,n.znear||1,n.zfar||2e6):"orthographic"===s.type&&(t=new THREE.OrthographicCamera(-n.xmag,n.xmag,n.ymag,-n.ymag,n.znear,n.zfar)),s.name&&(t.name=this.createUniqueName(s.name)),G(t,s),Promise.resolve(t);console.warn("THREE.GLTFLoader: Missing camera parameters.")}loadSkin(e){const t=this.json.skins[e],s={joints:t.joints};return void 0===t.inverseBindMatrices?Promise.resolve(s):this.getDependency("accessor",t.inverseBindMatrices).then(function(e){return s.inverseBindMatrices=e,s})}loadAnimation(e){const t=this.json.animations[e],s=[],n=[],r=[],o=[],i=[];for(let e=0,a=t.channels.length;e<a;e++){const a=t.channels[e],l=t.samplers[a.sampler],c=a.target,u=void 0!==c.node?c.node:c.id,h=void 0!==t.parameters?t.parameters[l.input]:l.input,p=void 0!==t.parameters?t.parameters[l.output]:l.output;s.push(this.getDependency("node",u)),n.push(this.getDependency("accessor",h)),r.push(this.getDependency("accessor",p)),o.push(l),i.push(c)}return Promise.all([Promise.all(s),Promise.all(n),Promise.all(r),Promise.all(o),Promise.all(i)]).then(function(s){const n=s[0],r=s[1],o=s[2],i=s[3],a=s[4],l=[];for(let e=0,t=n.length;e<t;e++){const t=n[e],s=r[e],c=o[e],u=i[e],h=a[e];if(void 0===t)continue;let p;switch(t.updateMatrix(),t.matrixAutoUpdate=!0,P[h.path]){case P.weights:p=THREE.NumberKeyframeTrack;break;case P.rotation:p=THREE.QuaternionKeyframeTrack;break;default:p=THREE.VectorKeyframeTrack}const d=t.name?t.name:t.uuid,m=void 0!==u.interpolation?N[u.interpolation]:THREE.InterpolateLinear,f=[];P[h.path]===P.weights?t.traverse(function(e){!0===e.isMesh&&e.morphTargetInfluences&&f.push(e.name?e.name:e.uuid)}):f.push(d);let g=c.array;if(c.normalized){const e=V(g.constructor),t=new Float32Array(g.length);for(let s=0,n=g.length;s<n;s++)t[s]=g[s]*e;g=t}for(let e=0,t=f.length;e<t;e++){const t=new p(f[e]+"."+P[h.path],s.array,g,m);"CUBICSPLINE"===u.interpolation&&(t.createInterpolant=function(e){return new R(this.times,this.values,this.getValueSize()/3,e)},t.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline=!0),l.push(t)}}const c=t.name?t.name:"animation_"+e;return new THREE.AnimationClip(c,void 0,l)})}createNodeMesh(e){const t=this.json,s=this,n=t.nodes[e];return void 0===n.mesh?null:s.getDependency("mesh",n.mesh).then(function(e){const t=s._getNodeRef(s.meshCache,n.mesh,e);return void 0!==n.weights&&t.traverse(function(e){if(e.isMesh)for(let t=0,s=n.weights.length;t<s;t++)e.morphTargetInfluences[t]=n.weights[t]}),t})}loadNode(e){const t=this.json,s=this.extensions,n=this,r=t.nodes[e],o=r.name?n.createUniqueName(r.name):"";return function(){const t=[],s=n._invokeOne(function(t){return t.createNodeMesh&&t.createNodeMesh(e)});return s&&t.push(s),void 0!==r.camera&&t.push(n.getDependency("camera",r.camera).then(function(e){return n._getNodeRef(n.cameraCache,r.camera,e)})),n._invokeAll(function(t){return t.createNodeAttachment&&t.createNodeAttachment(e)}).forEach(function(e){t.push(e)}),Promise.all(t)}().then(function(t){let i;if(i=!0===r.isBone?new THREE.Bone:t.length>1?new THREE.Group:1===t.length?t[0]:new THREE.Object3D,i!==t[0])for(let e=0,s=t.length;e<s;e++)i.add(t[e]);if(r.name&&(i.userData.name=r.name,i.name=o),G(i,r),r.extensions&&D(s,i,r),void 0!==r.matrix){const e=new THREE.Matrix4;e.fromArray(r.matrix),i.applyMatrix4(e)}else void 0!==r.translation&&i.position.fromArray(r.translation),void 0!==r.rotation&&i.quaternion.fromArray(r.rotation),void 0!==r.scale&&i.scale.fromArray(r.scale);return n.associations.set(i,{type:"nodes",index:e}),i})}loadScene(e){const t=this.json,s=this.extensions,n=this.json.scenes[e],r=this,o=new THREE.Group;n.name&&(o.name=r.createUniqueName(n.name)),G(o,n),n.extensions&&D(s,o,n);const i=n.nodes||[],a=[];for(let e=0,s=i.length;e<s;e++)a.push(q(i[e],o,t,r));return Promise.all(a).then(function(){return o})}}function q(e,t,s,n){const r=s.nodes[e];return n.getDependency("node",e).then(function(e){if(void 0===r.skin)return e;let t;return n.getDependency("skin",r.skin).then(function(e){t=e;const s=[];for(let e=0,r=t.joints.length;e<r;e++)s.push(n.getDependency("node",t.joints[e]));return Promise.all(s)}).then(function(s){return e.traverse(function(e){if(!e.isMesh)return;const n=[],r=[];for(let e=0,o=s.length;e<o;e++){const o=s[e];if(o){n.push(o);const s=new THREE.Matrix4;void 0!==t.inverseBindMatrices&&s.fromArray(t.inverseBindMatrices.array,16*e),r.push(s)}else console.warn('THREE.GLTFLoader: Joint "%s" could not be found.',t.joints[e])}e.bind(new THREE.Skeleton(n,r),e.matrixWorld)}),e})}).then(function(e){t.add(e);const o=[];if(r.children){const t=r.children;for(let r=0,i=t.length;r<i;r++){const i=t[r];o.push(q(i,e,s,n))}}return Promise.all(o)})}function z(e,t,s){const n=t.attributes,r=[];function o(t,n){return s.getDependency("accessor",t).then(function(t){e.setAttribute(n,t)})}for(const t in n){const s=I[t]||t.toLowerCase();s in e.attributes||r.push(o(n[t],s))}if(void 0!==t.indices&&!e.index){const n=s.getDependency("accessor",t.indices).then(function(t){e.setIndex(t)});r.push(n)}return G(e,t),function(e,t,s){const n=t.attributes,r=new THREE.Box3;if(void 0===n.POSITION)return;{const e=s.json.accessors[n.POSITION],t=e.min,o=e.max;if(void 0===t||void 0===o)return void console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.");if(r.set(new THREE.Vector3(t[0],t[1],t[2]),new THREE.Vector3(o[0],o[1],o[2])),e.normalized){const t=V(_[e.componentType]);r.min.multiplyScalar(t),r.max.multiplyScalar(t)}}const o=t.targets;if(void 0!==o){const e=new THREE.Vector3,t=new THREE.Vector3;for(let n=0,r=o.length;n<r;n++){const r=o[n];if(void 0!==r.POSITION){const n=s.json.accessors[r.POSITION],o=n.min,i=n.max;if(void 0!==o&&void 0!==i){if(t.setX(Math.max(Math.abs(o[0]),Math.abs(i[0]))),t.setY(Math.max(Math.abs(o[1]),Math.abs(i[1]))),t.setZ(Math.max(Math.abs(o[2]),Math.abs(i[2]))),n.normalized){const e=V(_[n.componentType]);t.multiplyScalar(e)}e.max(t)}else console.warn("THREE.GLTFLoader: Missing min/max properties for accessor POSITION.")}}r.expandByVector(e)}e.boundingBox=r;const i=new THREE.Sphere;r.getCenter(i.center),i.radius=r.min.distanceTo(r.max)/2,e.boundingSphere=i}(e,t,s),Promise.all(r).then(function(){return void 0!==t.targets?function(e,t,s){let n=!1,r=!1;for(let e=0,s=t.length;e<s;e++){const s=t[e];if(void 0!==s.POSITION&&(n=!0),void 0!==s.NORMAL&&(r=!0),n&&r)break}if(!n&&!r)return Promise.resolve(e);const o=[],i=[];for(let a=0,l=t.length;a<l;a++){const l=t[a];if(n){const t=void 0!==l.POSITION?s.getDependency("accessor",l.POSITION):e.attributes.position;o.push(t)}if(r){const t=void 0!==l.NORMAL?s.getDependency("accessor",l.NORMAL):e.attributes.normal;i.push(t)}}return Promise.all([Promise.all(o),Promise.all(i)]).then(function(t){const s=t[0],o=t[1];return n&&(e.morphAttributes.position=s),r&&(e.morphAttributes.normal=o),e.morphTargetsRelative=!0,e})}(e,t.targets,s):e})}function W(e,t){let s=e.getIndex();if(null===s){const t=[],n=e.getAttribute("position");if(void 0===n)return console.error("THREE.GLTFLoader.toTrianglesDrawMode(): Undefined position attribute. Processing not possible."),e;for(let e=0;e<n.count;e++)t.push(e);e.setIndex(t),s=e.getIndex()}const n=s.count-2,r=[];if(t===THREE.TriangleFanDrawMode)for(let e=1;e<=n;e++)r.push(s.getX(0)),r.push(s.getX(e)),r.push(s.getX(e+1));else for(let e=0;e<n;e++)e%2==0?(r.push(s.getX(e)),r.push(s.getX(e+1)),r.push(s.getX(e+2))):(r.push(s.getX(e+2)),r.push(s.getX(e+1)),r.push(s.getX(e)));r.length/3!==n&&console.error("THREE.GLTFLoader.toTrianglesDrawMode(): Unable to generate correct amount of triangles.");const o=e.clone();return o.setIndex(r),o}THREE.GLTFLoader=e}();
+}
+</script>
+<script>
+(() => {
+'use strict';
+/* ================= 기본 도구 ================= */
+const KEY = 'pieta-room-v1';
+const TAU = Math.PI * 2;
+const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const $ = (s, el = document) => el.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const svg = tag === 'svg' || tag === 'polygon' || tag === 'circle' || tag === 'line' || tag === 'g' || tag === 'text';
+  const el = svg ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.setAttribute('class', v);
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style' && typeof v === 'object') { for (const [sk, sv] of Object.entries(v)) { if (sv == null) continue; if (sk.startsWith('--')) el.style.setProperty(sk, sv); else el.style[sk] = sv; } }
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat(Infinity)) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const p_ = (a, ...t) => (a && typeof a === 'object' && !a.nodeType && !Array.isArray(a)) ? h('p', a, ...t) : h('p', null, a, ...t);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const pick = (R, a) => a[(R() * a.length) | 0];
+function mk(w, hh) { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; }
+const fmt = s => { s = Math.max(0, s | 0); return String((s / 60) | 0).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function toast(msg) { const t = h('div', { class: 'toast' }, msg); $('#toasts').append(t); setTimeout(() => t.remove(), 3600); }
+
+/* ================= 상태 ================= */
+const fresh = () => ({ v: 1, phase: 'title', name: '', elapsed: 0, hints: 0, stage: 0, step: {}, solved: {}, hintLv: {}, notes: [], photos: 0, classic: false, quality: 'auto', endTime: null, endDate: null });
+let S = fresh();
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) {} return null; }
+function save() { if (S.phase === 'title') return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+/* ================= 데이터 ================= */
+const PL = 1.0;                       // 받침 높이(3D 장면의 단위)
+/* 파일 크기(바이트): 서버가 길이를 알려 주지 않을 때 진행률 계산에 쓴다 */
+const ASSET_BYTES = {"hi": 2256428, "lo": 840576};
+/* 2D 화면용 그림의 격자와, 정면 그림에서 잰 자리(0~1) */
+const FB = { camAz: [-90, -70, -50, -25, 0, 25, 50, 70, 90], camEl: [-8, 12, 40], ligAz: [-90, -45, 0, 45, 90], ligEl: [15, 40, 70], pts: {"apex":[0.5466,0.1451],"bl":[0.0987,0.7914],"br":[0.9013,0.7914],"sash":[[0.6001,0.2701],[0.5866,0.2904],[0.5692,0.3123],[0.5519,0.3335],[0.5415,0.353]],"sashC":[[0.6679,0.3135],[0.6318,0.3681],[0.5839,0.4285],[0.5355,0.4878],[0.5064,0.5422]]}, ortho: 3.4 };
+/* 조각 위의 자리(3D 좌표, 받침 포함) */
+const KEYPTS = { apex: [0.14, PL + 2.1, -0.05], bl: [-1.23, PL + 0.16, 0.25], br: [1.23, PL + 0.16, 0.25], sash: [[0.308, 2.721, -0.105], [0.265, 2.663, -0.06], [0.211, 2.6, -0.023], [0.159, 2.533, -0.039], [0.127, 2.476, -0.017]] };
+
+const CREDIT = {
+  title: 'Pieta A 3D Tribute to Michelangelo\'s Masterpiece', author: 'Sujesh Nair', license: 'CC BY 4.0',
+  url: 'https://sketchfab.com/3d-models/pieta-a-3d-tribute-to-michelangelos-masterpiece-b94d8c93e9e947cbb29a5ebeb1dd09c4', lic: 'https://creativecommons.org/licenses/by/4.0/',
+  mods: '면 수와 질감을 줄이고 재질을 고쳐 사용(삼각형 약 22만 개를 12만 개와 4만 4천 개 두 단계로 줄이고, 좌표를 16비트로 양자화하고, 질감을 JPEG으로 다시 압축했으며, 누런 색 질감을 흰 대리석 빛으로 바꾸고 옅은 잿빛 결을 더함)',
+};
+const STAGES = [
+  { id: 'light', n: 1, title: '빛으로 빚기', concept: '빛의 방향이 덩어리(양감)를 만든다',
+    note: '옆에서 스치는 빛은 주름의 깊이를, 앞에서 오는 빛은 부드러운 얼굴을, 위에서 내리는 빛은 눈가의 그늘을 만든다. 조각가는 돌을 깎고, 빛이 그 굴곡에 명암을 입힌다.',
+    hints: ['시점 아래의 ‘빛’ 단추를 누르면 끌어서 등을 옮길 수 있다. 오른쪽의 ‘빛의 방향’과 ‘빛의 높이’ 막대로도 옮긴다.', '스치는 빛은 등을 조각의 옆(방향 60° 이상)으로 돌리고 높이를 45° 아래로. 부드러운 빛은 방향을 가운데 가까이(45° 안쪽), 높이는 12°~42°. 내리는 빛은 높이를 62° 위로.', '마지막 물음의 답: 빛이 바뀌면 달라지는 것은 ‘그림자의 자리와 길이’와 ‘덩어리가 느껴지는 정도’다. 돌의 실제 모양과 크기는 바뀌지 않는다.'] },
+  { id: 'around', n: 2, title: '돌아가며 보기', concept: '조각에는 보는 자리가 여럿 있고, 그 가운데 으뜸 자리가 있다',
+    note: '조각은 보는 자리마다 윤곽이 달라진다. 「피에타」는 벽을 등지고 놓여 정면에서, 조금 올려다보며 보게 되는 조각이다. 정면에서 두 사람의 몸이 한눈에 들어온다.',
+    hints: ['카드 한 장을 고른 뒤, 조각을 끌어서 돌려 윤곽이 카드와 같아지는 자리를 찾는다. ◀ ▶ 단추로 조금씩 돌릴 수도 있다.', 'ㄱ은 조각의 왼쪽 옆(예수의 머리 쪽)으로 많이 돌아간 자리, ㄴ은 오른쪽으로 반쯤 돌아간 자리(예수의 발 쪽), ㄷ은 한가운데에서 눈높이를 낮춘 자리다.', 'ㄱ: 왼쪽 70°쯤 · 높이 12°쯤. ㄴ: 오른쪽 50°쯤 · 높이 12°쯤. ㄷ: 정면 0° · 높이를 가장 낮게(▼). 으뜸 자리는 ㄷ.'] },
+  { id: 'tri', n: 3, title: '삼각형 구도', concept: '넓은 밑변과 하나의 꼭짓점이 안정감을 만든다',
+    note: '마리아의 머리를 꼭짓점으로, 넓게 퍼진 옷자락을 밑변으로 한 삼각형(피라미드) 구도. 어른의 몸을 무릎에 안정되게 받치도록 마리아의 무릎과 옷자락은 실제 비례보다 크게 만들어졌다.',
+    hints: ['금빛 점 세 개를 끌어 옮긴다. 점을 누른 뒤 화살표 키로도 옮길 수 있다.', '꼭짓점은 마리아의 머리 꼭대기에, 두 밑점은 둥근 받침 바로 위, 조각 덩어리의 왼쪽 끝과 오른쪽 끝에 둔다.', '물음의 답: 마리아의 무릎과 옷자락을 넓고 크게 만들어 삼각형의 밑변을 넓혔다.'] },
+  { id: 'sign', n: 4, title: '띠에 새긴 이름', concept: '작품에 남은 글자에서 정보를 읽는다',
+    note: 'MICHAEL · ANGELVS · BONAROTVS · FLORENT · FACIEBAT. “피렌체 사람 미켈란젤로 부오나로티가 만들고 있었다.” 마리아의 가슴을 가로지르는 띠에 새긴 이 글귀는 그가 작품에 남긴 단 하나의 서명이다.',
+    hints: ['이름은 마리아의 몸에 있다. 조각을 누르거나, ‘목록에서 고르기’를 써 보라.', '마리아의 왼쪽 어깨에서 가슴을 비스듬히 가로지르는 띠다. 글귀 풀이는 ‘라틴어 쪽지’를 보고, 낱말 카드를 누른 다음 빈칸을 누른다.', 'MICHAEL = 미켈(미카엘), ANGELVS = 안젤로(천사), BONAROTVS = 부오나로티(집안 이름), FLORENT = 피렌체 사람, FACIEBAT = 만들고 있었다.'] },
+  { id: 'block', n: 5, title: '돌에서 꺼내기', concept: '조각(깎기)은 덜어 내는 예술이다',
+    note: '「피에타」는 카라라 대리석 한 덩이를 깎아 만들었다. 깎는 조각은 덜어 낼 수만 있고 다시 붙일 수 없다. 미켈란젤로는 형상이 이미 돌 속에 있고, 조각가는 남는 돌을 걷어 낼 뿐이라고 여겼다.',
+    hints: ['막대 세 개로 돌덩이의 너비·높이·깊이를 바꾼다. 조각을 돌려 옆과 위에서 보면 어디가 튀어나오는지 보인다.', '조각이 돌 밖으로 나오면 안 되고, 돌이 너무 남아도 안 된다. 너비 25쯤, 높이 21쯤, 깊이 17~18쯤에서 맞는다.', '자물쇠: 계약한 해가 1498년이고 이듬해에 완성했다. 답은 1499.'] },
+];
+const QUIZ = {
+  light: { multi: true, q: '빛의 방향을 바꾸면 달라지는 것을 모두 고르세요.', opts: [['shadow', '그림자가 생기는 자리와 길이', true], ['volume', '덩어리(양감)가 느껴지는 정도', true], ['shape', '돌의 실제 모양', false], ['size', '조각의 크기', false]],
+    no: '돌은 그대로다. 달라진 것은 우리 눈에 보이는 명암이다.' },
+  around: { q: '세 자리 가운데, 이 조각이 놓인 자리에서 관람자가 실제로 서게 되는 으뜸 자리는?', opts: [['a', 'ㄱ. 왼쪽 옆', false], ['b', 'ㄴ. 오른쪽으로 비낀 자리', false], ['c', 'ㄷ. 정면에서 조금 올려다보는 자리', true]],
+    no: '이 조각은 벽을 등지고 제단 위에 놓여 있다. 관람자는 어디에 서게 될까?' },
+  tri: { q: '다 자란 아들을 무릎에 안은 어머니. 사람의 실제 비례대로라면 불안해 보였을 것이다. 미켈란젤로는 어떻게 풀었을까?', opts: [['lap', '마리아의 무릎과 옷자락을 넓고 크게 만들어 삼각형의 밑변을 넓혔다', true], ['child', '예수의 몸을 어린아이 크기로 줄였다', false], ['stand', '마리아를 일으켜 세웠다', false], ['apart', '두 사람을 따로 떼어 놓았다', false]],
+    no: '조각을 다시 보라. 예수는 어른의 몸이고, 마리아는 앉아 있다. 무엇이 유난히 큰가?' },
+};
+const SIGN_WORDS = [['MICHAEL', 'mi'], ['ANGELVS', 'an'], ['BONAROTVS', 'bo'], ['FLORENT', 'fl'], ['FACIEBAT', 'fa']];
+const SIGN_CARDS = [['ro', '로마 사람'], ['fa', '만들고 있었다'], ['an', '안젤로 (천사)'], ['pi', '그렸다'], ['bo', '부오나로티 (집안 이름)'], ['mi', '미켈 (미카엘)'], ['fl', '피렌체 사람']];
+const SPOTS = [['veil', '머리에 쓴 베일의 가장자리', false], ['sash', '가슴을 비스듬히 가로지르는 띠', true], ['lap', '무릎을 덮은 옷자락', false], ['cloth', '예수의 허리에 두른 천', false], ['rock', '발아래의 바위', false]];
+const VIEWS = [{ id: 'a', ko: 'ㄱ', az: -70, el: 12 }, { id: 'b', ko: 'ㄴ', az: 50, el: 12 }, { id: 'c', ko: 'ㄷ', az: 0, el: -8 }];
+const LIGHT_TASKS = [
+  { id: 'rake', name: '스치는 빛', ask: '등을 조각의 옆으로 돌리고 낮추어, 옷 주름의 골마다 그림자가 지게 하라.', ok: l => Math.abs(l.az) >= 58 && l.el <= 46,
+    why: l => Math.abs(l.az) < 58 ? '등이 아직 앞쪽에 있다. 더 옆으로 돌려 보라.' : '등이 너무 높다. 낮추면 빛이 주름을 스친다.', done: '옆에서 스치는 빛(측광)은 작은 굴곡에도 그림자를 만든다. 주름의 골이 깊어 보인다.' },
+  { id: 'soft', name: '부드러운 빛', ask: '등을 앞쪽으로 옮겨, 마리아의 얼굴 전체가 고르게 밝아지게 하라.', ok: l => Math.abs(l.az) <= 47 && l.el >= 11 && l.el <= 43,
+    why: l => Math.abs(l.az) > 47 ? '빛이 옆에서 온다. 얼굴 반쪽이 그늘에 있다. 등을 가운데 쪽으로.' : l.el > 43 ? '등이 높아 눈가에 그늘이 진다. 조금 낮추라.' : '등이 너무 낮다. 조금 올리라.', done: '앞에서 오는 빛(순광)은 그림자를 줄인다. 얼굴은 부드러워지지만 주름은 얕아 보인다.' },
+  { id: 'top', name: '내리는 빛', ask: '등을 높이 올려, 마리아의 눈가에 그늘이 지게 하라.', ok: l => l.el >= 61,
+    why: () => '등을 더 높이 올리라.', done: '위에서 내리는 빛은 이마와 베일 아래에 그늘을 드리운다. 숙인 얼굴이 더 깊이 잠겨 보인다(느낌은 보는 사람마다 다를 수 있다).' },
+];
+const FACTS = [
+  ['작품', '「피에타」 (Pietà). ‘피에타’는 이탈리아어로 ‘가엾이 여김, 슬픔’이라는 뜻으로, 숨진 예수를 안은 마리아를 나타낸 미술 주제의 이름이기도 하다.'],
+  ['작가', '미켈란젤로 부오나로티 (1475~1564), 이탈리아 피렌체 출신'],
+  ['만든 때', '1498~1499년. 1498년 8월에 계약하고 이듬해 완성했다. 작가가 이십 대 초반일 때다.'],
+  ['주문한 사람', '프랑스 추기경 장 드 빌레르 (Jean de Bilhères)'],
+  ['재료', '카라라 대리석 한 덩이'],
+  ['크기', '높이 약 174cm, 너비 약 195cm'],
+  ['있는 곳', '바티칸 성 베드로 대성당'],
+  ['서명', '마리아의 가슴을 가로지르는 띠. 미켈란젤로가 이름을 새긴 단 하나의 작품'],
+  ['1972년', '망치를 든 사람에게 공격받아 마리아의 팔과 얼굴 일부가 부서졌다. 복원한 뒤로는 유리벽 뒤에 놓여 있다.'],
+];
+/* ================= 3D 보기: 경당, 조각, 움직이는 빛 ================= */
+const STAT = { w: 2.456, h: 2.1, d: 1.724 };   // 조각(모형)의 크기
+const CAMLIM = { az: [-90, 90], el: [-10, 55], zoom: [0.34, 1.25] };
+const LIGLIM = { az: [-110, 110], el: [5, 80] };
+const TIERS = [
+  { id: 'high', ko: '높음', pr: 2, shadow: 2048, model: 'hi', oct: 4 },
+  { id: 'mid', ko: '보통', pr: 1.5, shadow: 1024, model: 'hi', oct: 3 },
+  { id: 'low', ko: '낮음', pr: 1, shadow: 1024, model: 'lo', oct: 2 },
+  { id: 'min', ko: '아주 낮음', pr: 0.75, shadow: 512, model: 'lo', oct: 0 },
+];
+const FILES = {
+  hi: { glb: 'assets/pieta-hi.glb', bytes: ASSET_BYTES.hi, color: 'assets/marble-color.jpg', normal: 'assets/marble-normal.jpg' },
+  lo: { glb: 'assets/pieta-lo.glb', bytes: ASSET_BYTES.lo, color: 'assets/marble-color-lo.jpg', normal: 'assets/marble-normal-lo.jpg' },
+  rough: 'assets/marble-rough.jpg',
+};
+function webglOK() {
+  if (!window.THREE || !THREE.GLTFLoader) return false;
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')); } catch (e) { return false; }
+}
+function pickTier() {
+  const nav = navigator, mob = /Android|iPhone|iPad|Mobile|CrOS/i.test(nav.userAgent || '');
+  const mem = nav.deviceMemory || 4, cores = nav.hardwareConcurrency || 4;
+  if (mem <= 2 || cores <= 2) return 2;
+  if (mob || mem <= 4 || cores <= 4) return 1;
+  return 0;
+}
+const d2r = d => d * Math.PI / 180;
+function dirFrom(az, el, out) { const a = d2r(az), e = d2r(el); return out.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); }
+
+/* 캔버스로 그린 돌 질감 (모두 직접 그린 것) */
+function stoneTex(w, hh, fn, rep) {
+  const c = mk(w, hh), x = c.getContext('2d'); fn(x, w, hh);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+function veinStrokes(x, R, w, hh, n, cols, lw, alpha) {
+  for (let i = 0; i < n; i++) {
+    let px = R() * w, py = R() * hh, a = R() * TAU; x.beginPath(); x.moveTo(px, py);
+    const steps = 14 + (R() * 22 | 0);
+    for (let s = 0; s < steps; s++) { a += (R() - .5) * .9; px += Math.cos(a) * w * .03; py += Math.sin(a) * hh * .03; x.lineTo(px, py); }
+    x.strokeStyle = pick(R, cols); x.globalAlpha = alpha[0] + R() * (alpha[1] - alpha[0]); x.lineWidth = lw[0] + R() * (lw[1] - lw[0]); x.stroke();
+  }
+  x.globalAlpha = 1;
+}
+function paintPanel(x, w, hh) {   // 검붉은 대리석 판 (벽 장식)
+  const R = rng(77); const g = x.createLinearGradient(0, 0, w, hh); g.addColorStop(0, '#4b211d'); g.addColorStop(.5, '#58281f'); g.addColorStop(1, '#3f1b19'); x.fillStyle = g; x.fillRect(0, 0, w, hh);
+  for (let i = 0; i < 420; i++) { x.globalAlpha = .08 + R() * .14; x.fillStyle = pick(R, ['#6b3527', '#33130f', '#7a4230', '#4a1d19', '#8a573d', '#2a100e']); x.beginPath(); x.ellipse(R() * w, R() * hh, 5 + R() * 30, 3 + R() * 14, R() * TAU, 0, TAU); x.fill(); }
+  veinStrokes(x, R, w, hh, 16, ['#cdb096', '#b89478'], [.4, 1.3], [.10, .26]);
+  veinStrokes(x, R, w, hh, 18, ['#241010', '#1c0c0b'], [.6, 2.0], [.2, .4]);
+}
+function paintDarkStone(x, w, hh) {   // 벽과 바닥의 잿빛 돌
+  const R = rng(5); x.fillStyle = '#6f6a63'; x.fillRect(0, 0, w, hh);
+  for (let i = 0; i < 500; i++) { x.globalAlpha = .05 + R() * .08; x.fillStyle = pick(R, ['#8a847b', '#55504a', '#7b756c', '#615b54']); x.beginPath(); x.ellipse(R() * w, R() * hh, 10 + R() * 60, 6 + R() * 26, R() * TAU, 0, TAU); x.fill(); }
+  veinStrokes(x, R, w, hh, 30, ['#a39c90', '#494540'], [.5, 1.6], [.1, .28]);
+}
+function paintFloor(x, w, hh) {   // 두 빛깔 돌을 마름모로 깐 바닥
+  const R = rng(9); x.fillStyle = '#4a4641'; x.fillRect(0, 0, w, hh);
+  const n = 4, s = w / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#5b554d' : '#3b3835'; x.fillRect(i * s + 1.5, j * s + 1.5, s - 3, s - 3); }
+  for (let i = 0; i < 300; i++) { x.globalAlpha = .05 + R() * .07; x.fillStyle = pick(R, ['#7a7268', '#2c2a27', '#685f55']); x.beginPath(); x.ellipse(R() * w, R() * hh, 6 + R() * 40, 4 + R() * 16, R() * TAU, 0, TAU); x.fill(); }
+  x.globalAlpha = 1;
+}
+function paintPlinth(x, w, hh) {   // 받침의 잿빛 흰 돌
+  const R = rng(21); x.fillStyle = '#9d978d'; x.fillRect(0, 0, w, hh);
+  for (let i = 0; i < 300; i++) { x.globalAlpha = .05 + R() * .08; x.fillStyle = pick(R, ['#b5aea2', '#857f76', '#a8a196']); x.beginPath(); x.ellipse(R() * w, R() * hh, 10 + R() * 50, 5 + R() * 20, R() * TAU, 0, TAU); x.fill(); }
+  veinStrokes(x, R, w, hh, 26, ['#6e6961', '#c9c2b6'], [.5, 1.8], [.12, .3]);
+}
+function glowTex() { const c = mk(64, 64), x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,190,1)'); g.addColorStop(.25, 'rgba(255,196,110,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+
+/* 대리석 재질: 흰 바탕, 옅은 잿빛 결, 빛이 살짝 스며드는 느낌(감싸는 빛) */
+function marbleMaterial(maps, oct) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: maps.color, normalMap: maps.normal, roughnessMap: maps.rough, roughness: .92, metalness: 0, side: THREE.FrontSide });
+  m.normalScale.set(1, 1);
+  m.defines = { VEIN_OCT: oct };
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(position, 1.0)).xyz;');
+    const pars = THREE.ShaderChunk.lights_physical_pars_fragment.replace('reflectedLight.directDiffuse += irradiance * BRDF_Diffuse_Lambert( material.diffuseColor );',
+      `float wrapNL = saturate( ( dot( geometry.normal, directLight.direction ) + 0.42 ) / 1.42 );
+       vec3 wrapIrr = ( wrapNL * wrapNL ) * directLight.color;
+       #ifndef PHYSICALLY_CORRECT_LIGHTS
+         wrapIrr *= PI;
+       #endif
+       vec3 through = max( wrapIrr - irradiance, vec3( 0.0 ) ) * vec3( 1.0, 0.80, 0.62 );
+       reflectedLight.directDiffuse += ( irradiance * 0.92 + through * 0.95 ) * BRDF_Diffuse_Lambert( material.diffuseColor );`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vWPos;
+#if VEIN_OCT > 0
+float h3( vec3 p ) { p = fract( p * 0.3183099 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+float n3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( h3( i ), h3( i + vec3( 1, 0, 0 ) ), f.x ), mix( h3( i + vec3( 0, 1, 0 ) ), h3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+              mix( mix( h3( i + vec3( 0, 0, 1 ) ), h3( i + vec3( 1, 0, 1 ) ), f.x ), mix( h3( i + vec3( 0, 1, 1 ) ), h3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
+float fbm( vec3 p ) { float a = 0.5, s = 0.0; for ( int i = 0; i < VEIN_OCT; i ++ ) { s += a * n3( p ); p = p * 2.03 + vec3( 1.7, 9.2, 3.1 ); a *= 0.5; } return s; }
+#endif`)
+      .replace('#include <lights_physical_pars_fragment>', pars)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+#if VEIN_OCT > 0
+{ vec3 q = vWPos * vec3( 1.5, 0.9, 1.5 ) + vec3( q0 );
+  float warp = fbm( q * 1.1 );
+  float v = abs( fbm( q * 1.9 + warp * 2.4 ) - 0.47 );
+  float vein = 1.0 - smoothstep( 0.0, 0.035, v );
+  float patch_ = smoothstep( 0.42, 0.62, n3( q * 0.55 + 4.0 ) );
+  diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.80, 0.825, 0.86 ), vein * patch_ * 0.42 + warp * 0.10 ); }
+#endif`.replace('vec3( q0 )', 'vec3( 3.3, 1.1, 7.7 )'));
+  };
+  m.customProgramCacheKey = () => 'marble' + m.defines.VEIN_OCT;
+  return m;
+}
+
+function createViewer3D(host, opts) {
+  opts = opts || {};
+  const T = THREE;
+  const V = { is3D: true, host, light: { az: 35, el: 40, power: 1 }, cam: { az: 0, el: 4, zoom: 1, px: 0, py: 0 }, tier: 0, auto: true, onChange: null, onProgress: opts.onProgress || (() => {}), stats: { fps: 0, tris: 0, model: '' }, mode: 'cam', disposed: false };
+  let renderer;
+  try { renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { return null; }
+  const gl = renderer.getContext(); if (!gl) return null;
+  renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  const cv = renderer.domElement; cv.className = 'gl'; cv.setAttribute('role', 'img'); cv.tabIndex = 0;
+  host.append(cv);
+  const scene = new T.Scene(); scene.background = new T.Color(0x070605); scene.fog = new T.Fog(0x070605, 10, 26);
+  const camera = new T.PerspectiveCamera(30, 1, .2, 60);
+  const TARGET = new T.Vector3(0, PL + 1.02, 0);
+  const tex = [], geos = [], mats = [];
+  const keep = o => { if (o.isTexture) tex.push(o); else if (o.isBufferGeometry || o.isGeometry) geos.push(o); else mats.push(o); return o; };
+  const std = (o) => keep(new T.MeshStandardMaterial(o));
+  const mesh = (g, m, x, y, z, cast, recv) => { const o = new T.Mesh(keep(g), m); o.position.set(x, y, z); o.castShadow = !!cast; o.receiveShadow = recv !== false; room.add(o); return o; };
+  const room = new T.Group(); scene.add(room);
+
+  /* ----- 경당 ----- */
+  const tWall = keep(stoneTex(512, 512, paintDarkStone, [3, 2])), tFloor = keep(stoneTex(512, 512, paintFloor, [5, 4])), tPanel = keep(stoneTex(512, 512, paintPanel)), tPlinth = keep(stoneTex(512, 256, paintPlinth));
+  const mWall = std({ map: tWall, roughness: .82, color: 0x8d8880 }), mFloor = std({ map: tFloor, roughness: .42, color: 0xa8a39c }), mPanel = std({ map: tPanel, roughness: .34 });
+  const mPlinth = std({ map: tPlinth, roughness: .5, color: 0xd6d1c8 }), mFrame = std({ map: tPlinth, roughness: .55, color: 0x9c968c }), mDark = std({ color: 0x2d2a27, roughness: .5 });
+  const WZ = -1.62;
+  const floor = mesh(new T.PlaneGeometry(26, 20), mFloor, 0, 0, 3); floor.rotation.x = -Math.PI / 2;
+  mesh(new T.PlaneGeometry(26, 9), mWall, 0, 4.5, WZ);
+  mesh(new T.BoxGeometry(4.3, 4.5, .06), mPanel, 0, 3.05, WZ + .05, false, true);          // 색 대리석 판
+  mesh(new T.BoxGeometry(.34, 5.6, .26), mFrame, -2.5, 2.8, WZ + .13, true, true); mesh(new T.BoxGeometry(.34, 5.6, .26), mFrame, 2.5, 2.8, WZ + .13, true, true);   // 벽기둥
+  mesh(new T.BoxGeometry(.5, .18, .34), mFrame, -2.5, 5.69, WZ + .16, true, true); mesh(new T.BoxGeometry(.5, .18, .34), mFrame, 2.5, 5.69, WZ + .16, true, true);     // 기둥머리
+  const arch = mesh(new T.TorusGeometry(2.5, .17, 10, 48, Math.PI), mFrame, 0, 5.78, WZ + .13, true, true);
+  mesh(new T.CircleGeometry(2.34, 48, 0, Math.PI), mPanel, 0, 5.3, WZ + .081, false, true);   // 아치 안쪽
+  mesh(new T.BoxGeometry(4.66, .14, .12), mFrame, 0, 5.37, WZ + .1, false, true);            // 아치 아래 띠
+  mesh(new T.BoxGeometry(4.66, .2, .16), mFrame, 0, .7, WZ + .1, false, true);
+  /* 받침: 디딤단, 몸, 윗판 */
+  mesh(new T.BoxGeometry(4.3, .16, 3.1), mDark, 0, .08, -.02, true, true);
+  mesh(new T.BoxGeometry(3.1, PL - .28, 2.2), mPlinth, 0, .16 + (PL - .28) / 2, 0, true, true);
+  mesh(new T.BoxGeometry(3.34, .12, 2.44), mPlinth, 0, PL - .06, 0, true, true);
+  /* 촛대 다섯 */
+  const tGlow = keep(glowTex()); const mBrass = std({ color: 0x8a6a34, roughness: .38, metalness: .85 }), mWax = std({ color: 0xe9dfc8, roughness: .7 });
+  const candles = [];
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * .5, g = new T.Group(); g.position.set(x, PL, 1.07); g.scale.setScalar(.5); room.add(g);
+    const add = (geo, m, y) => { const o = new T.Mesh(keep(geo), m); o.position.y = y; g.add(o); return o; };
+    add(new T.CylinderGeometry(.07, .1, .04, 16), mBrass, .02); add(new T.CylinderGeometry(.018, .018, .3, 10), mBrass, .19); add(new T.CylinderGeometry(.06, .03, .03, 16), mBrass, .35); add(new T.CylinderGeometry(.022, .022, .2, 10), mWax, .46);
+    const fl = new T.Sprite(keep(new T.SpriteMaterial({ map: tGlow, blending: T.AdditiveBlending, depthWrite: false, transparent: true }))); fl.position.y = .6; fl.scale.set(.22, .3, 1); fl.visible = false; g.add(fl);
+    candles.push(fl);
+  }
+  const candleLight = new T.PointLight(0xffb060, 0, 5, 2); candleLight.position.set(0, PL + .5, 1.5); scene.add(candleLight);
+
+  /* ----- 빛 ----- */
+  const key = new T.SpotLight(0xfff0dc, 1.5, 0, .36, .75, 0); key.castShadow = true; key.shadow.bias = -.0006; key.shadow.normalBias = .012;
+  key.shadow.camera.near = 2.4; key.shadow.camera.far = 11; key.shadow.mapSize.set(1024, 1024);
+  key.target.position.copy(TARGET); scene.add(key, key.target);
+  const hemi = new T.HemisphereLight(0x7f8aa6, 0x6a5038, .2); scene.add(hemi);
+  const bounce = new T.DirectionalLight(0x9eabc4, .10); scene.add(bounce);      // 벽에서 되비치는 빛(그림자 없음)
+  const lamp = new T.Sprite(keep(new T.SpriteMaterial({ map: tGlow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 }))); lamp.scale.set(.5, .5, 1); scene.add(lamp);
+
+  /* ----- 돌덩이(5단계) ----- */
+  const blockG = new T.Group(); blockG.visible = false; scene.add(blockG);
+  const blockM = new T.Mesh(keep(new T.BoxGeometry(1, 1, 1)), keep(new T.MeshStandardMaterial({ color: 0xe8e4dc, transparent: true, opacity: .2, roughness: .6, depthWrite: false })));
+  const blockE = new T.LineSegments(keep(new T.EdgesGeometry(blockM.geometry)), keep(new T.LineBasicMaterial({ color: 0xf2d79a })));
+  blockM.renderOrder = 5; blockG.add(blockM, blockE);
+
+  /* ----- 모형 ----- */
+  const statue = new T.Group(); statue.position.y = PL; scene.add(statue);
+  const loaded = {}; let marble = null, curModel = null; const maps = {};
+  const tl = new T.TextureLoader();
+  const loadTex = (url, srgb) => new Promise((res, rej) => tl.load(url, t => { t.flipY = false; t.encoding = srgb ? T.sRGBEncoding : T.LinearEncoding; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.wrapS = t.wrapT = T.RepeatWrapping; tex.push(t); res(t); }, undefined, () => rej(new Error('texture ' + url))));
+  function loadModel(which, progress) {
+    if (loaded[which]) return loaded[which];
+    const F = FILES[which];
+    const pGlb = new Promise((res, rej) => new T.GLTFLoader().load(F.glb, g => res(g.scene), e => { if (progress) progress(Math.min(1, e.loaded / (e.lengthComputable && e.total ? e.total : F.bytes))); }, e => rej(new Error('model ' + F.glb))));
+    return loaded[which] = Promise.all([pGlb, loadTex(F.color, true), loadTex(F.normal, false), maps.rough || (maps.rough = loadTex(FILES.rough, false))]).then(([g, c, n, r]) => {
+      let tris = 0; g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; tris += o.geometry.index.count / 3; geos.push(o.geometry); } });
+      return { g, c, n, r, tris };
+    });
+  }
+  function useModel(which, progress) {
+    return loadModel(which, progress).then(m => {
+      if (V.disposed) return;
+      if (!marble) { marble = marbleMaterial({ color: m.c, normal: m.n, rough: m.r }, TIERS[V.tier].oct); mats.push(marble); }
+      else { marble.map = m.c; marble.normalMap = m.n; marble.needsUpdate = true; }
+      m.g.traverse(o => { if (o.isMesh) o.material = marble; });
+      while (statue.children.length) statue.remove(statue.children[0]);
+      statue.add(m.g); curModel = which; V.stats.tris = m.tris; V.stats.model = which; shadowDirty = true; V.invalidate();
+    });
+  }
+
+  /* ----- 상태 → 장면 ----- */
+  const v3 = new T.Vector3(), v3b = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3();
+  let dirty = true, shadowDirty = true, W = 1, H = 1;
+  V.invalidate = () => { dirty = true; };
+  function fitDist() { const vf = d2r(camera.fov) / 2, needH = 1.42 / Math.tan(vf), needW = 1.55 / (Math.tan(vf) * camera.aspect); return Math.max(needH, needW); }
+  function applyCam() {
+    const c = V.cam; c.az = clamp(c.az, CAMLIM.az[0], CAMLIM.az[1]); c.el = clamp(c.el, CAMLIM.el[0], CAMLIM.el[1]); c.zoom = clamp(c.zoom, CAMLIM.zoom[0], CAMLIM.zoom[1]);
+    const lim = Math.max(0, 1 - c.zoom) * 1.7; c.px = clamp(c.px, -lim, lim); c.py = clamp(c.py, -lim * .8, lim * .8);
+    const dist = fitDist() * c.zoom; dirFrom(c.az, c.el, v3);
+    right.set(Math.cos(d2r(c.az)), 0, -Math.sin(d2r(c.az))); up.crossVectors(v3, right).normalize();
+    v3b.copy(TARGET).addScaledVector(right, c.px).addScaledVector(up, c.py);
+    camera.position.copy(v3b).addScaledVector(v3, dist);
+    if (camera.position.z < WZ + .6) camera.position.z = WZ + .6;
+    if (camera.position.y < .35) camera.position.y = .35;
+    camera.lookAt(v3b); camera.updateMatrixWorld(); dirty = true;
+  }
+  function applyLight() {
+    const l = V.light; l.az = clamp(l.az, LIGLIM.az[0], LIGLIM.az[1]); l.el = clamp(l.el, LIGLIM.el[0], LIGLIM.el[1]);
+    dirFrom(l.az, l.el, v3); key.position.copy(TARGET).addScaledVector(v3, 5.6);
+    if (key.position.z < WZ + .5) key.position.z = WZ + .5;
+    key.intensity = 1.5 * l.power; lamp.position.copy(key.position);
+    bounce.position.set(-v3.x, .35, Math.abs(v3.z) * .4 + .5).multiplyScalar(5); bounce.intensity = .10 * l.power;
+    shadowDirty = true; dirty = true;
+  }
+  V.setCam = (o, quiet, fromFly) => { if (!fromFly) fly = null; Object.assign(V.cam, o); applyCam(); if (!quiet && V.onChange) V.onChange('cam'); };
+  V.setLight = (o, quiet) => { Object.assign(V.light, o); applyLight(); if (!quiet && V.onChange) V.onChange('light'); };
+  V.setCandles = n => { candles.forEach((c, i) => c.visible = i < n); candleLight.intensity = n ? .12 + n * .05 : 0; dirty = true; };
+  V.setBlock = b => { blockG.visible = !!b; if (b) { blockG.scale.set(b.w, b.h, b.d); blockG.position.set(0, PL + b.h / 2, 0); } dirty = true; };
+  V.setLamp = on => { lamp.visible = on; dirty = true; };
+  V.project = (x, y, z) => { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2, y: (1 - v3.y) / 2, front: v3.z < 1 }; };
+  V.flyTo = (cam, ms, done) => {
+    const c0 = Object.assign({}, V.cam), c1 = Object.assign({}, c0, cam); if (RM || !ms) { V.setCam(c1); if (done) done(); return; }
+    const t0 = performance.now(); V.setCam({}, true); fly = () => { const k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k); const o = {}; for (const kk in c1) o[kk] = c0[kk] + (c1[kk] - c0[kk]) * e; V.setCam(o, k < 1, true); if (k >= 1) { fly = null; if (V.onChange) V.onChange('cam'); if (done) done(); } };
+  };
+  let fly = null;
+
+  /* ----- 화질 단계 ----- */
+  function applyTier(i, fromWatch) {
+    V.tier = clamp(i, 0, TIERS.length - 1); const t = TIERS[V.tier];
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, t.pr)); renderer.setSize(W, H, false);
+    if (key.shadow.mapSize.x !== t.shadow) { key.shadow.mapSize.set(t.shadow, t.shadow); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } }
+    if (marble && marble.defines.VEIN_OCT !== t.oct) { marble.defines.VEIN_OCT = t.oct; marble.needsUpdate = true; }
+    if (curModel && curModel !== t.model) useModel(t.model).catch(() => {});
+    shadowDirty = true; dirty = true; if (V.onTier) V.onTier(fromWatch);
+  }
+  V.setTier = (i, auto) => { V.auto = !!auto; applyTier(i); };
+  V.tierInfo = () => TIERS[V.tier];
+
+  function resize() {
+    const r = host.getBoundingClientRect(); W = Math.max(2, Math.round(r.width)); H = Math.max(2, Math.round(r.height));
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); applyCam();
+  }
+  const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(host); else window.addEventListener('resize', resize);
+
+  /* ----- 입력 ----- */
+  const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, moved = 0;
+  const act = (dx, dy, mode) => {   // 화면에서 끈 만큼(도 단위)
+    if (mode === 'light') V.setLight({ az: V.light.az + dx, el: V.light.el + dy });
+    else if (mode === 'pan') V.setCam({ px: V.cam.px + dx * .012 * V.cam.zoom, py: V.cam.py + dy * .012 * V.cam.zoom });
+    else V.setCam({ az: V.cam.az + dx, el: V.cam.el + dy });
+  };
+  V.nudge = (dx, dy, mode) => act(dx, dy, mode || V.mode);
+  V.zoomBy = f => V.setCam({ zoom: V.cam.zoom * f });
+  const onDown = e => { cv.setPointerCapture && cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = V.cam.zoom; } };
+  const onMove = e => {
+    const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0 > 0) V.setCam({ zoom: zoom0 * pinch0 / d }); return; }
+    const k = 180 / Math.max(260, W); const mode = e.shiftKey ? 'light' : V.mode;
+    if (mode === 'light') act(dx * k * 1.1, -dy * k * .8, 'light'); else if (mode === 'pan') act(-dx * k * .45, dy * k * .45, 'pan'); else act(-dx * k, dy * k * .7, 'cam');
+  };
+  const onUp = e => { const had = ptrs.has(e.pointerId); ptrs.delete(e.pointerId); if (had && moved < 6 && V.onTap) { const r = cv.getBoundingClientRect(); V.onTap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } };
+  const onWheel = e => { e.preventDefault(); V.zoomBy(Math.exp(clamp(e.deltaY, -120, 120) * .0016)); };
+  const onKey = e => {
+    const s = e.shiftKey ? 'light' : V.mode, st = 5; let used = true;
+    if (e.key === 'ArrowLeft') act(-st, 0, s); else if (e.key === 'ArrowRight') act(st, 0, s); else if (e.key === 'ArrowUp') act(0, st, s); else if (e.key === 'ArrowDown') act(0, -st, s);
+    else if (e.key === '+' || e.key === '=') V.zoomBy(.9); else if (e.key === '-' || e.key === '_') V.zoomBy(1 / .9); else used = false;
+    if (used) e.preventDefault();
+  };
+  cv.addEventListener('pointerdown', onDown); cv.addEventListener('pointermove', onMove); cv.addEventListener('pointerup', onUp); cv.addEventListener('pointercancel', onUp);
+  cv.addEventListener('wheel', onWheel, { passive: false }); cv.addEventListener('keydown', onKey);
+  const onLost = e => { e.preventDefault(); if (V.onLost) V.onLost(); }; cv.addEventListener('webglcontextlost', onLost);
+
+  /* ----- 그리기: 바뀔 때만 그린다 + fps 지킴이 ----- */
+  /* fps 지킴이: 이어서 그리는 동안 여덟 장에 한 번, 한 장을 다 그리는 데 걸린 시간을 실제로 잰다(1픽셀 읽기로 GPU가 끝나기를 기다림) */
+  let raf = 0, run = 0, slow = 0, lastDown = 0, idle = 0; const px1 = new Uint8Array(4);
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (fly) fly();
+    if (!dirty) { if (++idle > 3) run = 0; return; }
+    idle = 0; run++;
+    const probe = run % 8 === 4, t0 = probe ? performance.now() : 0;
+    if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+    dirty = false; renderer.render(scene, camera);
+    if (probe) {
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); const ms = performance.now() - t0; V.stats.fps = Math.min(60, Math.round(1000 / Math.max(1, ms)));
+      if (V.auto && ms > 45 && V.tier < TIERS.length - 1 && now - lastDown > 2000) { if (++slow >= 2) { slow = 0; lastDown = now; applyTier(V.tier + 1, true); } } else if (ms <= 45) slow = 0;
+    }
+  }
+  V.snapshot = (w, hh) => {   // 지금 장면을 그림으로
+    const pr = renderer.getPixelRatio(), lv = lamp.visible; lamp.visible = false;
+    if (w) { renderer.setPixelRatio(1); renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); applyCam(); }
+    renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); const url = cv.toDataURL('image/png');
+    lamp.visible = lv; if (w) { renderer.setPixelRatio(pr); resize(); } dirty = true; return url;
+  };
+  V.canvas = cv; V._ = { scene, camera, renderer, room, statue, key, lamp, hemi, bounce, TARGET, candleLight };
+  V.dispose = () => {
+    V.disposed = true; cancelAnimationFrame(raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', resize);
+    cv.removeEventListener('pointerdown', onDown); cv.removeEventListener('pointermove', onMove); cv.removeEventListener('pointerup', onUp); cv.removeEventListener('pointercancel', onUp); cv.removeEventListener('wheel', onWheel); cv.removeEventListener('keydown', onKey); cv.removeEventListener('webglcontextlost', onLost);
+    geos.forEach(g => g.dispose()); mats.forEach(m => m.dispose()); tex.forEach(t => t.dispose());
+    if (key.shadow.map) key.shadow.map.dispose(); renderer.renderLists.dispose(); renderer.dispose(); if (renderer.forceContextLoss) renderer.forceContextLoss(); cv.remove();
+  };
+
+  V.tier = opts.tier != null ? opts.tier : pickTier(); V.auto = opts.auto !== false;
+  resize(); applyTier(V.tier); applyLight(); applyCam(); V.setCandles(0);
+  V.ready = useModel(TIERS[V.tier].model, V.onProgress).then(() => { renderer.compile(scene, camera); V.invalidate(); });
+  raf = requestAnimationFrame(frame);
+  return V;
+}
+/* ================= 2D 보기: 미리 그려 둔 그림으로 같은 조작을 한다 ================= */
+const nearest = (arr, v) => arr.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
+const v2name = n => String(n).replace('-', 'm');
+function createViewer2D(host, opts) {
+  opts = opts || {};
+  const V = { is3D: false, host, light: { az: 45, el: 40, power: 1 }, cam: { az: 0, el: 12, zoom: 1, px: 0, py: 0 }, mode: 'cam', stats: { fps: 0, tris: 0, model: '2D' }, onChange: null, disposed: false, tier: -1 };
+  const img = h('img', { alt: '', draggable: 'false' });
+  const box = h('div', { class: 'v2d', tabindex: '0', role: 'img' }, img); host.append(box);
+  const note = h('div', { class: 'v2note', hidden: true }, '빛은 정면에서만 옮길 수 있어요'); host.append(note);
+  const cache = {}; let failed = false;
+  const srcOf = () => V.close ? 'assets/v2d/c_sash.webp' : (V.cam.az === 0 && V.cam.el === 12) ? `assets/v2d/l_${v2name(V.light.az)}_${V.light.el}.webp` : `assets/v2d/v_${v2name(V.cam.az)}_${v2name(V.cam.el)}.webp`;
+  V.frontOnly = () => V.cam.az === 0 && V.cam.el === 12;
+  function layout() { const r = host.getBoundingClientRect(), s = Math.max(40, Math.min(r.width, r.height)); img.style.width = img.style.height = s + 'px'; const z = V.close ? 1 : 1 / V.cam.zoom; img.style.transformOrigin = '55% 30%'; img.style.transform = z > 1.01 ? `scale(${z.toFixed(3)})` : 'none'; }
+  function update() { const s = srcOf(); if (img.getAttribute('src') !== s) img.src = s; layout(); note.hidden = V.frontOnly() || V.mode !== 'light'; }
+  img.onerror = () => { if (!failed) { failed = true; if (opts.onFail) opts.onFail(); } };
+  V.ready = new Promise(res => { img.onload = () => { failed = false; res(); if (opts.onProgress) opts.onProgress(1); }; });
+  V.close = false; V.setClose = b => { V.close = !!b; update(); if (V.onChange) V.onChange('cam'); };
+  V.setCam = (o, quiet) => { V.close = false; Object.assign(V.cam, o); V.cam.az = nearest(FB.camAz, V.cam.az); V.cam.el = nearest(FB.camEl, V.cam.el); V.cam.zoom = clamp(V.cam.zoom, .4, 1); update(); if (!quiet && V.onChange) V.onChange('cam'); };
+  V.setLight = (o, quiet) => { Object.assign(V.light, o); V.light.az = nearest(FB.ligAz, V.light.az); V.light.el = nearest(FB.ligEl, V.light.el); update(); if (!quiet && V.onChange) V.onChange('light'); };
+  const stepIn = (arr, v, d) => arr[clamp(arr.indexOf(nearest(arr, v)) + d, 0, arr.length - 1)];
+  V.nudge = (dx, dy, mode) => {
+    mode = mode || V.mode; const sx = Math.sign(dx), sy = Math.sign(dy);
+    if (mode === 'light') { if (!V.frontOnly()) V.setCam({ az: 0, el: 12 }); V.setLight({ az: stepIn(FB.ligAz, V.light.az, sx), el: stepIn(FB.ligEl, V.light.el, sy) }); }
+    else if (mode === 'cam') V.setCam({ az: stepIn(FB.camAz, V.cam.az, sx), el: stepIn(FB.camEl, V.cam.el, sy) });
+  };
+  V.zoomBy = f => V.setCam({ zoom: f < 1 ? (V.cam.zoom > .8 ? .62 : .4) : (V.cam.zoom < .5 ? .62 : 1) });
+  V.flyTo = (cam, ms, done) => { V.setCam(cam); if (done) done(); };
+  V.setCandles = () => {}; V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
+  V.project2 = (nx, ny) => { const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); return { x: (r.left - hr.left + nx * r.width) / hr.width, y: (r.top - hr.top + ny * r.height) / hr.height, front: true }; };
+  V.snapshot = () => { const c = mk(img.naturalWidth || 560, img.naturalHeight || 560); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png'); };
+  /* 끌기: 일정 거리마다 한 칸 */
+  let down = null, accx = 0, accy = 0, moved = 0;
+  const onDown = e => { box.setPointerCapture && box.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY }; accx = accy = moved = 0; };
+  const onMove = e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down.x = e.clientX; down.y = e.clientY; accx += dx; accy += dy; moved += Math.abs(dx) + Math.abs(dy);
+    const mode = e.shiftKey ? 'light' : V.mode; if (mode === 'pan') return;
+    const g = mode === 'cam' ? -1 : 1; if (Math.abs(accx) > 42) { V.nudge(g * Math.sign(accx), 0, mode); accx = 0; } if (Math.abs(accy) > 54) { V.nudge(0, -g * Math.sign(accy), mode); accy = 0; } };
+  const onUp = e => { if (down && moved < 6 && V.onTap) { const r = host.getBoundingClientRect(); V.onTap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); } down = null; };
+  const onKey = e => { const s = e.shiftKey ? 'light' : V.mode; let u = true;
+    if (e.key === 'ArrowLeft') V.nudge(-1, 0, s); else if (e.key === 'ArrowRight') V.nudge(1, 0, s); else if (e.key === 'ArrowUp') V.nudge(0, 1, s); else if (e.key === 'ArrowDown') V.nudge(0, -1, s);
+    else if (e.key === '+' || e.key === '=') V.zoomBy(.9); else if (e.key === '-' || e.key === '_') V.zoomBy(1.1); else u = false; if (u) e.preventDefault(); };
+  box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onUp); box.addEventListener('keydown', onKey);
+  const ro = window.ResizeObserver ? new ResizeObserver(layout) : null; if (ro) ro.observe(host);
+  V.canvas = box; V.refresh = update;
+  V.dispose = () => { V.disposed = true; if (ro) ro.disconnect(); box.remove(); note.remove(); };
+  update();
+  return V;
+}
+
+/* ================= 보기 관리: 3D와 2D가 같은 모양의 조작을 내놓는다 ================= */
+let V = null;                         // 지금 쓰는 보기
+const vhost = h('div', { class: 'vhost', id: 'vhost' });
+let loadEl = null;
+const use3D = () => !S.classic && webglOK();
+function ptOf(name, i) {              // 조각 위의 자리 → 보기 상자 안의 0~1 좌표
+  if (!V) return { x: .5, y: .5, front: false };
+  if (V.is3D) { const p = i == null ? KEYPTS[name] : KEYPTS[name][i]; return V.project(p[0], p[1], p[2]); }
+  const q = i == null ? FB.pts[name] : (V.close && name === 'sash' ? FB.pts.sashC : FB.pts[name])[i]; return V.project2(q[0], q[1]);
+}
+function showLoading(msg, pct) {
+  if (!loadEl) { loadEl = h('div', { class: 'loadbox', role: 'status', 'aria-live': 'polite' }); }
+  loadEl.innerHTML = ''; loadEl.append(h('div', { class: 'in' }, h('div', { class: 'kicker' }, 'Pietà'), h('div', { id: 'load-msg' }, msg), h('div', { class: 'bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct | 0) }, h('i', { style: { width: (pct | 0) + '%' } })), h('div', { class: 'small muted', id: 'load-pct' }, (pct | 0) + '%')));
+  if (loadEl.parentNode !== vhost) vhost.append(loadEl);
+}
+function setLoading(pct) { if (!loadEl) return; const i = $('.bar i', loadEl); if (!i) return; i.style.width = pct + '%'; i.parentNode.setAttribute('aria-valuenow', String(pct)); $('#load-pct', loadEl).textContent = pct + '%'; }
+function hideLoading() { if (loadEl) { loadEl.remove(); loadEl = null; } }
+function showLoadFail(is3D) {
+  if (!loadEl) loadEl = h('div', { class: 'loadbox', role: 'alert' }); loadEl.setAttribute('role', 'alert'); loadEl.innerHTML = '';
+  loadEl.append(h('div', { class: 'in' }, h('div', { style: { fontFamily: 'var(--f-display)', fontSize: '1.4rem' } }, is3D ? '조각 모형을 불러오지 못했습니다' : '조각 그림을 불러오지 못했습니다'),
+    p_('인터넷 연결을 확인한 뒤 다시 시도해 주세요. 파일을 내려받아 여는 경우에는 index.html과 assets 폴더가 같은 자리에 있어야 하고, 웹 서버(또는 GitHub Pages)를 거쳐 열어야 합니다.'),
+    h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'btn primary', onclick: () => { killViewer(); ensureViewer(); afterViewer(); } }, '다시 시도'),
+      is3D ? h('button', { class: 'btn', onclick: () => { S.classic = true; save(); killViewer(); ensureViewer(); afterViewer(); } }, '가벼운 2D 화면으로 하기') : null)));
+  if (loadEl.parentNode !== vhost) vhost.append(loadEl);
+}
+function killViewer() { if (V) { V.dispose(); V = null; } hideLoading(); }
+let afterViewer = () => {};           // 보기가 새로 만들어졌을 때 화면이 다시 붙이는 일
+function ensureViewer() {
+  const want3D = use3D();
+  if (V && V.is3D === want3D && !V.disposed) return V;
+  killViewer();
+  if (want3D) {
+    showLoading('대리석 조각을 옮겨 오는 중', 0);
+    const q = S.quality;
+    try { V = createViewer3D(vhost, { tier: q === 'auto' ? undefined : +q, auto: q === 'auto', onProgress: k => setLoading(Math.round(k * 92)) }); } catch (e) { V = null; }
+    if (!V) { S.classic = true; hideLoading(); return ensureViewer(); }
+    V.onLost = () => { toast('3D 화면이 멈춰 2D 화면으로 바꿉니다.'); S.classic = true; save(); killViewer(); ensureViewer(); afterViewer(); };
+    V.onTier = fromWatch => { if (fromWatch) toast('기기가 느려 화질을 한 단계 낮췄습니다 (' + V.tierInfo().ko + ').'); };
+    const me = V; V.ready.then(() => { if (V === me) { setLoading(100); hideLoading(); me.loaded = true; if (me.onLoaded) me.onLoaded(); } }, () => { if (V === me) showLoadFail(true); });
+  } else {
+    showLoading('조각 그림을 불러오는 중', 30);
+    V = createViewer2D(vhost, { onFail: () => showLoadFail(false) });
+    const me = V; V.ready.then(() => { if (V === me) { hideLoading(); me.loaded = true; if (me.onLoaded) me.onLoaded(); } });
+  }
+  V.setCandles(Object.keys(S.solved).length);
+  return V;
+}
+const azKo = a => Math.abs(a) < 3 ? '가운데' : (a < 0 ? '왼쪽 ' : '오른쪽 ') + Math.round(Math.abs(a)) + '°';
+/* 보기 아래의 조작 단추 줄 */
+function viewerControls(o) {
+  o = o || {};
+  const modes = [['cam', '시점'], ['light', '빛'], ['pan', '옮기기']].filter(m => !(o.noLight && m[0] === 'light'));
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '끌어서 움직일 것' });
+  const read = h('div', { class: 'readout', 'aria-hidden': 'true' });
+  const setMode = m => { V.mode = m; seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m))); if (V.refresh) V.refresh(); };
+  modes.forEach(([m, ko]) => seg.append(h('button', { type: 'button', 'data-m': m, 'aria-pressed': String(V.mode === m), title: ko + ' 움직이기', onclick: () => setMode(m) }, ko)));
+  const st = () => V.mode === 'pan' ? 8 : 5;
+  const pad = h('div', { class: 'pad', role: 'group', 'aria-label': '움직이기' },
+    h('button', { type: 'button', 'aria-label': '왼쪽으로', onclick: () => V.nudge(-st(), 0) }, '◀'), h('button', { type: 'button', 'aria-label': '위로', onclick: () => V.nudge(0, st()) }, '▲'),
+    h('button', { type: 'button', 'aria-label': '아래로', onclick: () => V.nudge(0, -st()) }, '▼'), h('button', { type: 'button', 'aria-label': '오른쪽으로', onclick: () => V.nudge(st(), 0) }, '▶'));
+  const zoom = h('div', { class: 'pad', role: 'group', 'aria-label': '크게 작게' }, h('button', { type: 'button', 'aria-label': '가까이', onclick: () => V.zoomBy(.85) }, '＋'), h('button', { type: 'button', 'aria-label': '멀리', onclick: () => V.zoomBy(1 / .85) }, '－'),
+    h('button', { type: 'button', 'aria-label': '정면에서 전체 보기', style: { width: 'auto', padding: '0 10px', fontSize: '14px' }, onclick: () => V.flyTo({ az: 0, el: V.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, 500) }, '정면'));
+  const upd = () => { read.textContent = `시점 ${azKo(V.cam.az)} · 높이 ${Math.round(V.cam.el)}°   |   빛 ${azKo(V.light.az)} · 높이 ${Math.round(V.light.el)}°`; };
+  upd();
+  const el = h('div', { class: 'vctl' }, seg, pad, zoom, read); el._upd = upd; el._setMode = setMode;
+  return el;
+}
+/* ================= 다섯 단계 ================= */
+let panelEl = null, ovEl = null, ctlEl = null, stageLive = null, stageTap = null;
+const curStage = () => STAGES[Math.min(S.stage, STAGES.length - 1)];
+const stepOf = id => S.step[id] == null ? 0 : S.step[id];
+function setStep(id, v) { S.step[id] = v; save(); renderPanel(); }
+function clearOv() { if (ovEl) ovEl.innerHTML = ''; }
+function fbLine() { return h('div', { class: 'fb', role: 'status', 'aria-live': 'polite' }); }
+function say(el, ok, msg) { el.className = 'fb ' + (ok ? 'ok' : 'no'); el.textContent = msg; }
+function slider(label, min, max, step, val, fmtv, oninput, id) {
+  const out = h('output', { for: id }, fmtv(val));
+  const inp = h('input', { type: 'range', id, min, max, step, value: val, 'aria-label': label, oninput: e => { const v = +e.target.value; out.textContent = fmtv(v); oninput(v); } });
+  const el = h('div', { class: 'sl' }, h('label', { for: id }, label), inp, out); el._set = v => { inp.value = v; out.textContent = fmtv(v); }; return el;
+}
+function lightSliders() {
+  const a = slider('빛의 방향', LIGLIM.az[0], LIGLIM.az[1], V.is3D ? 1 : 45, V.light.az, azKo, v => V.setLight({ az: v }), 'sl-az');
+  const e = slider('빛의 높이', LIGLIM.el[0], LIGLIM.el[1], V.is3D ? 1 : 5, V.light.el, v => Math.round(v) + '°', v => V.setLight({ el: v }), 'sl-el');
+  const el = h('div', { class: 'stack', style: { gap: '4px' } }, a, e); el._sync = () => { a._set(V.light.az); e._set(V.light.el); }; return el;
+}
+/* 고르는 물음. 맞히면 done() */
+function quiz(key, done) {
+  const Q = QUIZ[key], sel = new Set(), fb = fbLine(), box = h('div', { class: 'opts', role: 'group', 'aria-label': Q.q });
+  Q.opts.forEach(([id, txt]) => box.append(h('button', { type: 'button', class: 'opt', 'aria-pressed': 'false', 'data-o': id, onclick: e => { const b = e.currentTarget;
+    if (Q.multi) { sel.has(id) ? sel.delete(id) : sel.add(id); } else { sel.clear(); sel.add(id); box.querySelectorAll('.opt').forEach(x => { x.setAttribute('aria-pressed', 'false'); x.firstChild.textContent = ''; }); }
+    b.setAttribute('aria-pressed', String(sel.has(id))); b.firstChild.textContent = sel.has(id) ? '✓' : ''; } }, h('span', { class: 'bx', 'aria-hidden': 'true' }), h('span', null, txt))));
+  return h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '물음'), h('span', null, Q.q)), box,
+    h('button', { class: 'btn primary', type: 'button', 'data-act': 'answer', onclick: () => { if (!sel.size) return say(fb, false, '먼저 골라 주세요.'); const ok = Q.opts.every(([id, , right]) => sel.has(id) === right); if (ok) done(); else say(fb, false, Q.no); } }, '답하기'), fb);
+}
+function solveStage(id) {
+  if (S.solved[id]) return; S.solved[id] = true; const st = STAGES.find(s => s.id === id);
+  S.notes.push(id); save(); const n = Object.keys(S.solved).length; if (V) V.setCandles(n); renderTop(); toast(`촛불 ${n}개째가 켜졌다 · ${st.title}`); renderPanel();
+  const l = $('.learn', panelEl); if (l) { l.setAttribute('tabindex', '-1'); l.focus({ preventScroll: true }); l.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
+}
+function learnBox(st, extra) {
+  const last = st.n === STAGES.length;
+  return h('div', { class: 'stack' }, h('div', { class: 'learn' }, h('span', { class: 'lbl' }, `배운 것 ${st.n} · ${st.concept}`), p_(st.note), extra),
+    h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'next', onclick: () => { if (last) finishGame(); else { S.stage = st.n; save(); V.setLight({ az: 45, el: 40 }); V.flyTo(STAGES[st.n].id === 'block' ? { az: 35, el: 18, zoom: 1.2, px: 0, py: 0 } : { az: 0, el: V.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, 700); renderPanel(); if (window.innerWidth <= 820) window.scrollTo(0, 0); else panelEl.scrollTop = 0; } } }, last ? '문이 열렸다 · 밖으로' : `다음 · ${STAGES[st.n].n}. ${STAGES[st.n].title}`));
+}
+
+const STAGE_UI = {
+  /* ---------- 1. 빛으로 빚기 ---------- */
+  light(st, root) {
+    const step = stepOf('light'); ctlEl._setMode('light');
+    root.append(p_('조각은 빛이 닿아야 보인다. 같은 돌도 빛이 어디서 오느냐에 따라 납작해 보이기도, 깊어 보이기도 한다. 경당에 남은 등 하나를 옮겨 세 가지 빛을 만들어 보자.'),
+      p_({ class: 'small muted' }, h('span', { class: 'small muted' }, '조각 위를 끌면 등이 움직인다(‘빛’ 단추가 켜져 있을 때). 아래 막대나 화살표 단추를 써도 된다. 작게 빛나는 점이 등의 자리다.')));
+    const sl = lightSliders(); root.append(sl); stageLive = k => { if (k === 'light') sl._sync(); };
+    LIGHT_TASKS.forEach((t, i) => {
+      const done = i < step, cur = i === step, fb = fbLine();
+      const card = h('div', { class: 'task' + (done ? ' done' : cur ? ' cur' : '') }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, done ? '✓' : `${i + 1}/3`), h('span', null, t.name)), p_(t.ask));
+      if (done) card.append(p_({ class: 'small' }, h('span', { class: 'small muted' }, t.done)));
+      if (cur) card.append(h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => { if (t.ok(V.light)) { toast(`‘${t.name}’을 찾았다`); setStep('light', i + 1); } else say(fb, false, t.why(V.light)); } }, '이 빛으로 정하기'), fb);
+      root.append(card);
+    });
+    if (step === 3) root.append(quiz('light', () => solveStage('light')));
+  },
+  /* ---------- 2. 돌아가며 보기 ---------- */
+  around(st, root) {
+    const found = S.step.around && typeof S.step.around === 'object' ? S.step.around : {}; ctlEl._setMode('cam');
+    const all = VIEWS.every(v => found[v.id]);
+    root.append(p_('그림은 한 자리에서 보지만, 조각은 돌아가며 본다. 누군가 세 자리에서 조각의 윤곽을 검게 떠 놓았다. 카드마다 어느 자리에서 본 윤곽인지 찾아 그 자리에 서 보자.'));
+    let sel = VIEWS.find(v => !found[v.id]); const fb = fbLine();
+    const cards = h('div', { class: 'cards', role: 'group', 'aria-label': '윤곽 카드' });
+    const mark = () => cards.querySelectorAll('.scard').forEach(b => b.setAttribute('aria-pressed', String(!!sel && b.dataset.v === sel.id)));
+    VIEWS.forEach(v => cards.append(h('button', { type: 'button', class: 'scard' + (found[v.id] ? ' done' : ''), 'data-v': v.id, 'aria-pressed': 'false', 'aria-label': `윤곽 카드 ${v.ko}${found[v.id] ? ' (찾음)' : ''}`, onclick: () => { sel = v; mark(); } }, h('img', { src: `assets/v2d/sil_${v.id}.png`, alt: '' }), h('span', null, v.ko + (found[v.id] ? ' ✓' : '')))));
+    root.append(cards); mark();
+    if (!all) root.append(h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => {
+      if (!sel || found[sel.id]) return say(fb, false, '아직 찾지 못한 카드를 고르세요.');
+      const c = V.cam, da = Math.abs(c.az - sel.az), okEl = sel.id === 'c' ? c.el <= 1 : Math.abs(c.el - sel.el) <= 11;
+      if (da <= 14 && okEl) { found[sel.id] = 1; S.step.around = found; save(); toast(`카드 ${sel.ko}의 자리를 찾았다`); renderPanel(); }
+      else say(fb, false, da <= 14 ? '방향은 비슷하다. 눈높이를 바꿔 보라.' : '윤곽이 아직 다르다. 카드에서 머리와 팔다리가 어느 쪽으로 뻗었는지 보라.');
+    } }, '이 자리에서 본 윤곽이다'), fb);
+    else if (!S.solved.around) root.append(quiz('around', () => solveStage('around')));
+  },
+  /* ---------- 3. 삼각형 구도 ---------- */
+  tri(st, root) {
+    const step = stepOf('tri'); ctlEl._setMode('cam');
+    root.append(p_('두 사람, 그것도 어른의 몸을 무릎에 눕힌 모습은 자칫 어수선하고 불안해 보이기 쉽다. 그런데 이 조각은 고요하고 안정되어 보인다. 덩어리 전체가 이루는 큰 꼴을 찾아보자.'));
+    const front = () => Math.abs(V.cam.az) <= 10;
+    if (step === 0) {
+      const P = (S._tri = S._tri || { apex: [.5, .22], bl: [.32, .66], br: [.68, .66] }), fb = fbLine();
+      const poly = h('polygon', { fill: 'rgba(227,181,96,.14)', stroke: '#e3b560', 'stroke-width': '2.5', 'stroke-linejoin': 'round' }), hs = {};
+      const names = { apex: '꼭짓점', bl: '왼쪽 밑점', br: '오른쪽 밑점' };
+      const draw = () => { const r = vhost.getBoundingClientRect(); ovEl.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); poly.setAttribute('points', ['apex', 'br', 'bl'].map(k => (P[k][0] * r.width).toFixed(1) + ',' + (P[k][1] * r.height).toFixed(1)).join(' ')); for (const k in hs) { hs[k].setAttribute('cx', P[k][0] * r.width); hs[k].setAttribute('cy', P[k][1] * r.height); } };
+      clearOv(); ovEl.append(poly);
+      for (const k of ['apex', 'bl', 'br']) {
+        const c = hs[k] = h('circle', { class: 'hd', r: '15', fill: '#e3b560', stroke: '#20160a', 'stroke-width': '3', tabindex: '0', role: 'button', 'aria-label': names[k] + ' (화살표 키로 옮기기)', 'data-h': k });
+        let drag = false;
+        c.addEventListener('pointerdown', e => { drag = true; c.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+        c.addEventListener('pointermove', e => { if (!drag) return; const r = vhost.getBoundingClientRect(); P[k] = [clamp((e.clientX - r.left) / r.width, .02, .98), clamp((e.clientY - r.top) / r.height, .02, .98)]; draw(); });
+        const end = () => { drag = false; }; c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+        c.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); const s = e.shiftKey ? .004 : .016; P[k] = [clamp(P[k][0] + d[0] * s, .02, .98), clamp(P[k][1] + d[1] * s, .02, .98)]; draw(); });
+        ovEl.append(c);
+      }
+      draw(); stageLive = () => draw();
+      root.append(h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '1/2'), h('span', null, '큰 꼴 그리기')),
+        p_('정면에 서서, 금빛 점 세 개를 끌어 조각 덩어리를 감싸는 삼각형을 만들어라. 꼭짓점 하나는 가장 높은 곳에, 두 밑점은 덩어리가 가장 넓게 퍼진 양 끝 아래에.'),
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => V.flyTo({ az: 0, el: V.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, 500) }, '정면에 서기'),
+          h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => {
+            if (!front() || V.cam.zoom < .9) return say(fb, false, '먼저 ‘정면에 서기’를 눌러 조각 전체를 정면에서 보라.');
+            const r = vhost.getBoundingClientRect(), m = Math.min(r.width, r.height); const d = k => { const t = ptOf(k); return Math.hypot((P[k][0] - t.x) * r.width, (P[k][1] - t.y) * r.height) / m; };
+            const bad = []; if (d('apex') > .085) bad.push('꼭짓점'); if (d('bl') > .11) bad.push('왼쪽 밑점'); if (d('br') > .11) bad.push('오른쪽 밑점');
+            if (!bad.length) { delete S._tri; setStep('tri', 1); } else say(fb, false, bad.join(', ') + '의 자리가 다르다. 꼭짓점은 마리아의 머리 꼭대기, 밑점은 받침 바로 위의 양 끝이다.');
+          } }, '삼각형 확인')), fb));
+    } else {
+      clearOv(); const poly = h('polygon', { fill: 'rgba(227,181,96,.10)', stroke: '#e3b560', 'stroke-width': '2.5', 'stroke-linejoin': 'round' }); ovEl.append(poly);
+      const draw = () => { const r = vhost.getBoundingClientRect(); ovEl.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); poly.setAttribute('points', ['apex', 'br', 'bl'].map(k => { const t = ptOf(k); return (t.x * r.width).toFixed(1) + ',' + (t.y * r.height).toFixed(1); }).join(' ')); poly.style.display = front() ? '' : 'none'; };
+      draw(); stageLive = () => draw();
+      root.append(h('div', { class: 'task done' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '✓'), h('span', null, '큰 꼴 그리기')), p_({ class: 'small' }, h('span', { class: 'small muted' }, '마리아의 머리를 꼭짓점으로 한 삼각형. 옆으로 돌아가 보면 이 꼴이 정면에서 가장 또렷하다는 것도 알 수 있다.'))));
+      if (!S.solved.tri) root.append(quiz('tri', () => solveStage('tri')));
+    }
+  },
+  /* ---------- 4. 띠에 새긴 이름 ---------- */
+  sign(st, root) {
+    const step = stepOf('sign'); ctlEl._setMode('cam');
+    const closeUp = () => { V.setLight({ az: -45, el: 40 }); if (V.is3D) V.flyTo({ az: 0, el: 8, zoom: .36, px: .12, py: .5 }, 900); else { V.setCam({ az: 0, el: 12, zoom: 1 }); V.setClose(true); } };
+    const sashLine = () => { clearOv(); const pl = h('polygon', { fill: 'none', stroke: '#e3b560', 'stroke-width': '3', 'stroke-dasharray': '6 5', 'stroke-linecap': 'round' }); ovEl.append(pl);
+      const draw = () => { const r = vhost.getBoundingClientRect(); ovEl.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`); const n = KEYPTS.sash.length, a = ptOf('sash', 0), b = ptOf('sash', n - 1), w = Math.min(r.width, r.height) * .013 / Math.max(.3, !V.is3D && V.close ? .36 : V.cam.zoom);
+        const dx = (b.x - a.x) * r.width, dy = (b.y - a.y) * r.height, L = Math.hypot(dx, dy) || 1, nx = -dy / L * w, ny = dx / L * w, A = [a.x * r.width, a.y * r.height], B = [b.x * r.width, b.y * r.height];
+        pl.setAttribute('points', [[A[0] + nx, A[1] + ny], [B[0] + nx, B[1] + ny], [B[0] - nx, B[1] - ny], [A[0] - nx, A[1] - ny]].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')); pl.style.display = Math.abs(V.cam.az) <= 60 ? '' : 'none'; };
+      draw(); stageLive = () => draw(); };
+    if (step === 0) {
+      clearOv(); const fb = fbLine();
+      const found = () => { toast('띠를 찾았다'); S.step.sign = 1; save(); renderPanel(); closeUp(); };
+      stageTap = (x, y) => { const r = vhost.getBoundingClientRect(), m = Math.min(r.width, r.height); let best = 9; if (Math.abs(V.cam.az) <= 65) KEYPTS.sash.forEach((_, i) => { const t = ptOf('sash', i); best = Math.min(best, Math.hypot((x - t.x) * r.width, (y - t.y) * r.height) / m); });
+        if (best <= Math.max(.05, .03 / V.cam.zoom)) found(); else say(fb, false, '그 자리에는 글자가 없다. 사람의 눈에 잘 띄는, 몸 한가운데를 찾아보라.'); };
+      root.append(p_('미켈란젤로는 평생 수많은 작품을 만들었지만, 이름을 새긴 것은 이 작품 하나뿐이다. 스물을 갓 넘긴 조각가는 자기 이름을 어디에 새겼을까?'),
+        h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '1/2'), h('span', null, '이름이 새겨진 곳 찾기')), p_('조각을 가까이 당겨 살펴보고(＋ 단추나 두 손가락), 이름이 있을 만한 곳을 눌러라.'), fb,
+          h('details', null, h('summary', { style: { cursor: 'pointer', minHeight: '44px', display: 'flex', alignItems: 'center' } }, '목록에서 고르기 (누르기 어려울 때)'),
+            h('div', { class: 'opts', style: { marginTop: '8px' } }, SPOTS.map(([id, txt, ok]) => h('button', { type: 'button', class: 'opt', 'data-spot': id, onclick: () => ok ? found() : say(fb, false, `‘${txt}’에는 글자가 없다.`) }, txt))))));
+    } else {
+      sashLine();
+      root.append(h('div', { class: 'task done' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '✓'), h('span', null, '이름이 새겨진 곳')), p_({ class: 'small' }, h('span', { class: 'small muted' }, '마리아의 왼쪽 어깨에서 가슴을 비스듬히 가로지르는 띠(점선).')), h('button', { class: 'btn', type: 'button', onclick: closeUp }, '띠 가까이 보기')),
+        h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '모형과 원작'), p_('이 3D 모형의 띠에는 글자가 없다. 원작의 띠에는 아래 글귀가 라틴어 대문자로 새겨져 있다. 낱말 사이의 점은 띄어쓰기 구실을 한다.')),
+        h('div', { class: 'band', role: 'img', 'aria-label': '띠의 글귀: MICHAEL ANGELVS BONAROTVS FLORENT FACIEBAT' }, 'MICHAEL · ANGELVS · BONAROTVS · FLORENT · FACIEBAT'));
+      if (!S.solved.sign) {
+        const place = (S._sign = S._sign || {}), fb = fbLine(); let hold = null;
+        const slots = h('div', { class: 'slots' }), bank = h('div', { class: 'bank', role: 'group', 'aria-label': '낱말 카드' });
+        const label = id => SIGN_CARDS.find(c => c[0] === id)[1];
+        const paint = () => {
+          slots.innerHTML = ''; bank.innerHTML = '';
+          SIGN_WORDS.forEach(([w], i) => slots.append(h('div', { class: 'slot' }, h('span', { class: 'w' }, w), h('button', { type: 'button', class: place[i] ? 'full' : '', 'data-slot': i, 'aria-label': `${w}의 뜻: ${place[i] ? label(place[i]) : '빈칸'}`, onclick: () => { if (hold) { for (const k in place) if (place[k] === hold) delete place[k]; place[i] = hold; hold = null; } else if (place[i]) delete place[i]; paint(); } }, place[i] ? label(place[i]) : (hold ? '여기에 놓기' : '빈칸')))));
+          SIGN_CARDS.forEach(([id, txt]) => { const used = Object.values(place).includes(id); bank.append(h('button', { type: 'button', class: used ? 'used' : '', 'data-card': id, 'aria-pressed': String(hold === id), onclick: () => { hold = hold === id ? null : id; paint(); } }, txt)); });
+        };
+        paint();
+        root.append(h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '2/2'), h('span', null, '글귀 풀기')), p_('라틴어 쪽지를 보고 낱말마다 뜻을 짝지어라. 카드를 누른 다음 빈칸을 누른다. 남는 카드가 둘 있다.'),
+          h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '라틴어 쪽지'), h('dl', { class: 'gloss' },
+            h('dt', null, 'V'), h('dd', null, '옛 새김글에서는 U를 V로 새긴다 (ANGELVS = ANGELUS)'), h('dt', null, 'ANGELVS'), h('dd', null, '천사. 이탈리아어로 안젤로(angelo)'), h('dt', null, 'MICHAEL'), h('dd', null, '미카엘. 이탈리아어로 미켈레(Michele)'),
+            h('dt', null, 'FLORENTINVS'), h('dd', null, '피렌체 사람. 줄여서 FLORENT'), h('dt', null, 'ROMANVS'), h('dd', null, '로마 사람'), h('dt', null, 'FACERE'), h('dd', null, '만들다'), h('dt', null, 'PINGERE'), h('dd', null, '그리다'), h('dt', null, '-BAT'), h('dd', null, '~하고 있었다 (지난 때에 이어지던 일)'),
+            h('dt', null, '-VS'), h('dd', null, '사람 이름 끝에 붙는 말. BONAROTVS는 집안 이름'))),
+          slots, bank, h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => {
+            const n = SIGN_WORDS.filter(([, a], i) => place[i] === a).length; if (n === SIGN_WORDS.length) { delete S._sign; solveStage('sign'); } else say(fb, false, Object.keys(place).length < 5 ? '빈칸이 남았다.' : `다섯 가운데 ${n}개가 맞았다. 쪽지를 다시 보라.`); } }, '풀이 확인'), fb));
+      }
+    }
+  },
+  /* ---------- 5. 돌에서 꺼내기 ---------- */
+  block(st, root) {
+    const step = stepOf('block'); ctlEl._setMode('cam'); clearOv();
+    root.append(p_('흙을 붙여 가는 소조와 달리, 돌을 깎는 조각은 덜어 낼 수만 있다. 한번 떼어 낸 돌은 다시 붙일 수 없다. 「피에타」는 이어 붙인 데 없이 카라라 대리석 한 덩이에서 나왔다.'));
+    if (step === 0) {
+      const B = (S._blk = S._blk || { w: 18, h: 15, d: 11 }), fb = fbLine();
+      const ortho = !V.is3D ? h('div', { class: 'ortho' }) : null;
+      const apply = () => { V.setBlock({ w: B.w / 10, h: B.h / 10, d: B.d / 10 });
+        if (ortho) { ortho.innerHTML = ''; const U = FB.ortho * 10; [['front', '앞에서', B.w, B.h, .5, 1], ['side', '옆에서', B.d, B.h, .5, 1], ['top', '위에서', B.w, B.d, .5, .5]].forEach(([n, ko, a, b, cx, cy]) => {
+          const wP = a / U * 100, hP = b / U * 100, base = 100 - (FB.ortho - STAT.h) / 2 / FB.ortho * 100; const top = n === 'top' ? 50 - hP / 2 : base - hP;
+          ortho.append(h('figure', null, h('div', { class: 'o' }, h('img', { src: `assets/v2d/o_${n}.png`, alt: '' }), h('i', { style: { left: (50 - wP / 2) + '%', width: wP + '%', top: top + '%', height: hP + '%' } })), h('figcaption', null, ko))); }); } };
+      apply();
+      const mkS = (k, ko, min, max) => slider(ko, min, max, .5, B[k], v => v.toFixed(1), v => { B[k] = v; apply(); }, 'sl-' + k);
+      root.append(h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '1/2'), h('span', null, '돌덩이 고르기')),
+        p_('채석장에서 돌을 주문해야 한다. 조각 전체가 빠듯하게 들어가는 가장 작은 돌덩이를 정하라. 조각이 돌 밖으로 나와서도, 돌이 많이 남아서도 안 된다. 조각을 돌려 옆과 위에서도 확인하라.'),
+        ortho, mkS('w', '너비', 12, 34), mkS('h', '높이', 10, 30), mkS('d', '깊이', 8, 28),
+        h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => {
+          const msg = []; [['w', '너비', STAT.w], ['h', '높이', STAT.h], ['d', '깊이', STAT.d]].forEach(([k, ko, t]) => { const v = B[k] / 10; if (v < t - .04) msg.push(`${ko}가 모자라 조각이 돌 밖으로 나온다`); else if (v > t + .25) msg.push(`${ko}가 너무 남는다`); });
+          if (!msg.length) { delete S._blk; V.setBlock(null); toast('남는 돌을 걷어 내자 형상이 드러났다'); setStep('block', 1); } else say(fb, false, msg.join('. ') + '.'); } }, '이 돌로 정하기'), fb,
+        p_({ class: 'small' }, h('span', { class: 'small muted' }, '눈금은 이 모형의 크기를 잰 것이다. 모형의 비례는 원작과 다르다.'))));
+    } else {
+      V.setBlock(null);
+      root.append(h('div', { class: 'task done' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '✓'), h('span', null, '돌덩이 고르기')), p_({ class: 'small' }, h('span', { class: 'small muted' }, '조각가는 깎기 전에 돌 속에 든 형상을 먼저 보아야 한다. 원작의 크기는 높이 약 174cm, 너비 약 195cm다.'))),
+        h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '※ 미켈란젤로의 시 · 요약'), p_('가장 뛰어난 예술가가 품는 어떤 구상도, 대리석 한 덩이가 이미 제 안에 품고 있지 않은 것은 없다. 손은 다만 남는 돌을 걷어 내어 그것에 이를 뿐이다.'), p_({ class: 'small' }, h('span', { class: 'small muted' }, '그가 쓴 소네트의 첫머리를 줄여 옮긴 것이다(직접 인용이 아님).'))));
+      if (!S.solved.block) {
+        const D = (S._lock = S._lock || [1, 4, 0, 0]), fb = fbLine(), lock = h('div', { class: 'lock', role: 'group', 'aria-label': '네 자리 자물쇠' });
+        const paint = () => { lock.innerHTML = ''; D.forEach((v, i) => lock.append(h('div', { class: 'dg' }, h('button', { type: 'button', 'aria-label': `${i + 1}번째 자리 올리기`, onclick: () => { D[i] = (D[i] + 1) % 10; paint(); } }, '▲'), h('output', { 'aria-label': `${i + 1}번째 자리 ${v}`, tabindex: '0', onkeydown: e => { if (e.key === 'ArrowUp') { D[i] = (D[i] + 1) % 10; paint(); } else if (e.key === 'ArrowDown') { D[i] = (D[i] + 9) % 10; paint(); } else if (/^\d$/.test(e.key)) { D[i] = +e.key; paint(); } else return; e.preventDefault(); const o = lock.querySelectorAll('output')[i]; if (o) o.focus(); } }, v), h('button', { type: 'button', 'aria-label': `${i + 1}번째 자리 내리기`, onclick: () => { D[i] = (D[i] + 9) % 10; paint(); } }, '▼')))); };
+        paint();
+        root.append(h('div', { class: 'task cur' }, h('div', { class: 't-h' }, h('span', { class: 'mk' }, '2/2'), h('span', null, '경당 문의 자물쇠')),
+          h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '문 옆의 명판'), p_('1498년 8월, 프랑스 추기경 장 드 빌레르가 스물세 살의 조각가와 계약을 맺었다. “로마에서 가장 아름다운 대리석 작품”을 한 해 안에 만든다는 약속이었다. 조각은 이듬해에 완성되었다.')),
+          p_('촛불 네 개가 켜졌다. 마지막 자물쇠는 네 자리 숫자, 이 조각이 완성된 해다.'), lock,
+          h('button', { class: 'btn primary', type: 'button', 'data-act': 'check', onclick: () => { if (D.join('') === '1499') { delete S._lock; solveStage('block'); } else say(fb, false, '자물쇠가 열리지 않는다. 명판에서 계약한 해와 ‘이듬해’를 다시 읽어 보라.'); } }, '열기'), fb));
+      }
+    }
+  },
+};
+
+function renderPanel() {
+  if (!panelEl) return; const st = curStage(); stageLive = null; stageTap = null;
+  if (st.id !== 'block' && V) V.setBlock(null);
+  if (st.id !== 'tri' && st.id !== 'sign') clearOv();
+  panelEl.innerHTML = '';
+  const root = h('div', { class: 'stack' }, h('div', null, h('div', { class: 'step-k' }, `${st.n} / ${STAGES.length} · ${st.concept}`), h('h2', null, st.title)));
+  panelEl.append(root);
+  STAGE_UI[st.id](st, root);
+  if (S.solved[st.id]) {
+    const extra = st.id === 'sign' ? h('p', { class: 'interp' }, '‘만들었다(FECIT)’가 아니라 ‘만들고 있었다(FACIEBAT)’라고 쓴 까닭을, 작품을 아직 끝나지 않은 일로 여긴 고대 예술가들의 서명 방식을 따른 것으로 풀이하기도 한다(해석). 16세기 전기 작가 바사리는, 사람들이 이 작품을 다른 조각가의 것이라 말하는 것을 듣고 미켈란젤로가 밤에 이름을 새겼다고 전한다(전해 오는 이야기).')
+      : st.id === 'around' ? h('p', { class: 'interp' }, '위에서 내려다보면 예수의 얼굴과 몸이 더 잘 보인다. 이를 두고 여러 풀이가 있지만, 여기서는 관람자가 서는 자리만 다루었다.')
+      : st.id === 'tri' ? h('p', { class: 'interp' }, '안정된 삼각형 구도가 슬픔을 요란하지 않고 고요하게 느끼게 한다는 것은 널리 알려진 해석이다.') : null;
+    root.append(learnBox(st, extra));
+  }
+}
+/* ================= 화면: 겹침 창, 시작, 게임, 엔딩, 빛의 방 ================= */
+const app = $('#app');
+let lastFocus = null, topEl = null, inLightRoom = false;
+function openSheet(title, kicker, fill) {
+  lastFocus = document.activeElement; $('#sheet-title').textContent = title; $('#sheet-kicker').textContent = kicker || ''; const b = $('#sheet-body'); b.innerHTML = ''; fill(b);
+  $('#overlay').hidden = false; document.body.classList.add('modal-open'); b.scrollTop = 0; $('#sheet-close').focus();
+}
+function closeSheet() { $('#overlay').hidden = true; document.body.classList.remove('modal-open'); if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus(); }
+$('#sheet-close').addEventListener('click', closeSheet);
+$('#overlay').addEventListener('pointerdown', e => { if (e.target.id === 'overlay') closeSheet(); });
+document.addEventListener('keydown', e => {
+  if ($('#overlay').hidden) return;
+  if (e.key === 'Escape') { closeSheet(); return; }
+  if (e.key === 'Tab') { const f = [...$('#overlay').querySelectorAll('button,a[href],input,select,summary,[tabindex="0"]')].filter(x => !x.disabled && x.offsetParent !== null); if (!f.length) return; const a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === z) { a.focus(); e.preventDefault(); } }
+});
+
+function creditBlock() {
+  return h('div', { class: 'stack', style: { gap: '8px' } },
+    p_(h('b', null, '3D 모형 '), '“', h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener' }, CREDIT.title), '” · ', CREDIT.author, ' · ', h('a', { href: CREDIT.lic, target: '_blank', rel: 'noopener' }, CREDIT.license), ', ', CREDIT.mods, '.'),
+    p_('이 모형은 원작을 본떠 측정한 스캔이 아니라, 오늘날의 작가가 3D 조각 프로그램으로 새로 빚은 재현작입니다. 얼굴과 손, 옷 주름, 바위와 받침의 생김새, 전체 비례(특히 앞뒤 깊이)가 원작과 다르고, 띠의 글자도 없습니다. 원작의 세부에 기대는 내용은 글로 적었습니다.'),
+    p_(h('b', null, '프로그램 '), 'three.js r128과 GLTFLoader (MIT License, © 2010–2021 three.js authors). 경당의 벽·바닥·받침·촛대는 이 게임을 위해 새로 만든 것으로, 성 베드로 대성당의 실제 모습을 옮긴 것이 아닙니다.'),
+    p_(h('b', null, '글꼴 '), 'Song Myung, Gowun Dodum, Noto Serif KR, Cinzel, IBM Plex Mono (Google Fonts, SIL Open Font License).'));
+}
+function openNotebook(tab) {
+  openSheet('수첩', 'Taccuino', b => {
+    const tabs = h('div', { class: 'tabs', role: 'tablist' }), pane = h('div', { class: 'stack' });
+    const show = w => {
+      tabs.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.t === w))); pane.innerHTML = '';
+      if (w === 'notes') { if (!S.notes.length) pane.append(p_({ class: 'muted' }, '아직 적은 것이 없다. 단계를 마칠 때마다 배운 것이 여기에 적힌다.')); S.notes.forEach(id => { const st = STAGES.find(s => s.id === id); pane.append(h('div', { class: 'note-item' }, h('b', null, `${st.n}. ${st.title} · ${st.concept}`), st.note)); }); }
+      else if (w === 'work') { pane.append(h('div', { class: 'scroll' }, h('table', null, h('tbody', null, FACTS.map(([k, v]) => h('tr', null, h('th', { scope: 'row' }, k), h('td', null, v)))))), p_({ class: 'small muted' }, '여기 적은 것은 널리 확인되는 사실입니다. 해석이나 전해 오는 이야기는 게임 안에서 따로 표시했습니다.')); }
+      else pane.append(creditBlock());
+    };
+    [['notes', '배운 것'], ['work', '작품 정보'], ['credit', '만든 재료와 출처']].forEach(([t, ko]) => tabs.append(h('button', { type: 'button', role: 'tab', 'data-t': t, onclick: () => show(t) }, ko)));
+    b.append(tabs, pane); show(tab || 'notes');
+  });
+}
+function openHints() {
+  const st = curStage();
+  openSheet('힌트', `${st.n}. ${st.title}`, b => {
+    const paint = () => { b.innerHTML = ''; const lv = S.hintLv[st.id] || 0;
+      b.append(p_({ class: 'muted small' }, '단계마다 힌트가 셋 있습니다. 뒤로 갈수록 답에 가깝고, 연 횟수는 탈출 기록에 남습니다.'));
+      st.hints.forEach((t, i) => b.append(h('div', { class: 'hint' }, h('b', null, `힌트 ${i + 1}`), i < lv ? p_(t) : h('button', { class: 'btn', type: 'button', disabled: i > lv, 'data-hint': i, onclick: () => { S.hintLv[st.id] = i + 1; S.hints++; save(); paint(); } }, i > lv ? '앞의 힌트를 먼저 여세요' : '힌트 열기'))));
+    };
+    paint();
+  });
+}
+function resetButton() {
+  const wrap = h('span', { class: 'row' }), b1 = h('button', { class: 'btn', type: 'button', 'data-act': 'reset' }, '처음부터 다시');
+  b1.addEventListener('click', () => { wrap.innerHTML = ''; wrap.append(h('span', { class: 'small muted' }, '진행 기록을 모두 지울까요?'), h('button', { class: 'btn primary', type: 'button', 'data-act': 'reset-yes', onclick: () => { const cl = S.classic, q = S.quality; clearSave(); S = fresh(); S.classic = cl; S.quality = q; inLightRoom = false; $('#overlay').hidden = true; document.body.classList.remove('modal-open'); if (V) { V.setCandles(0); V.setBlock(null); } render(); window.scrollTo(0, 0); } }, '지우기'), h('button', { class: 'btn', type: 'button', onclick: () => { wrap.innerHTML = ''; wrap.append(b1); } }, '취소')); });
+  wrap.append(b1); return wrap;
+}
+function openSettings() {
+  openSheet('설정', 'Impostazioni', b => {
+    const info = h('p', { class: 'small muted mono', id: 'diag' });
+    const diag = () => { info.textContent = V ? (V.is3D ? `화질 ${V.tierInfo().ko}${V.auto ? ' (자동)' : ''} · 모형 삼각형 ${Math.round(V.stats.tris).toLocaleString('ko-KR')}개 · 그림자 ${V.tierInfo().shadow}px · 최근 ${V.stats.fps || '–'} fps` : '2D 화면 · 미리 그려 둔 그림 사용') : ''; };
+    const sel = h('select', { id: 'q-sel', style: { minHeight: '44px', borderRadius: '10px', background: 'var(--ground)', border: '1px solid var(--line-2)', padding: '0 10px' }, onchange: e => { S.quality = e.target.value; save(); if (V && V.is3D) { if (S.quality === 'auto') V.setTier(pickTier(), true); else V.setTier(+S.quality, false); setTimeout(diag, 600); } } },
+      [['auto', '자동 (기기에 맞춤)'], ['0', '높음'], ['1', '보통'], ['2', '낮음'], ['3', '아주 낮음']].map(([v, ko]) => h('option', { value: v, selected: String(S.quality) === v }, ko)));
+    const can3D = webglOK();
+    b.append(h('div', { class: 'stack' },
+      h('div', { class: 'row' }, h('label', { for: 'q-sel' }, '3D 화질'), sel), info,
+      h('div', { class: 'row' }, !can3D ? h('button', { class: 'btn', type: 'button', disabled: true }, '이 기기는 3D를 쓸 수 없어 2D 화면으로 봅니다') : S.classic ? h('button', { class: 'btn', type: 'button', 'data-act': 'to3d', onclick: () => { S.classic = false; save(); closeSheet(); render(); } }, '3D 화면으로 보기') : h('button', { class: 'btn', type: 'button', 'data-act': 'to2d', onclick: () => { S.classic = true; save(); closeSheet(); render(); } }, '가벼운 2D 화면으로 보기')),
+      p_({ class: 'small muted' }, '컴퓨터가 느리면 화질을 낮추거나 2D 화면을 쓰세요. 2D 화면은 같은 조각을 미리 그려 둔 그림으로 보여 주며, 퍼즐과 진행 기록은 그대로입니다.'),
+      p_({ class: 'small muted' }, '키보드: 조각 화면을 누른 뒤 화살표 키로 돌리고(Shift와 함께 누르면 빛), +와 -로 당기고 밉니다.'),
+      h('div', { class: 'row' }, resetButton()), h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => { closeSheet(); openTeacher(); } }, '교사용 안내 · 정답'))));
+    diag();
+  });
+}
+
+function openTeacher() {
+  openSheet('교사용 안내', 'Per l’insegnante', b => {
+    const rows = [
+      ['1. 빛으로 빚기', '등을 옮겨 세 가지 빛 만들기 → 물음', '빛의 방향과 양감, 명암', '스치는 빛: 방향 58° 이상 옆 · 높이 46° 이하 / 부드러운 빛: 방향 47° 안쪽 · 높이 11°~43° / 내리는 빛: 높이 61° 이상. 물음: 그림자의 자리와 길이, 덩어리가 느껴지는 정도 (둘)'],
+      ['2. 돌아가며 보기', '윤곽 카드 세 장이 찍힌 자리 찾기 → 물음', '조각의 다시점, 으뜸 시점(정면)', 'ㄱ: 왼쪽 70° · 높이 12° / ㄴ: 오른쪽 50° · 높이 12° / ㄷ: 정면 0° · 높이 0° 이하(가장 낮게). 방향 ±14°, 높이 ±11°까지 인정. 물음: ㄷ'],
+      ['3. 삼각형 구도', '정면에서 점 셋을 끌어 삼각형 맞추기 → 물음', '삼각형(피라미드) 구도, 비례의 조절', '꼭짓점: 마리아의 머리 꼭대기 / 밑점: 받침 바로 위 양 끝. 물음: 마리아의 무릎과 옷자락을 넓고 크게 만들었다'],
+      ['4. 띠에 새긴 이름', '조각에서 띠 찾기 → 글귀의 낱말과 뜻 짝짓기', '서명 읽기, 작품에 남은 글자', '자리: 가슴을 비스듬히 가로지르는 띠. MICHAEL = 미켈(미카엘) / ANGELVS = 안젤로(천사) / BONAROTVS = 부오나로티(집안 이름) / FLORENT = 피렌체 사람 / FACIEBAT = 만들고 있었다 (로마 사람·그렸다는 오답)'],
+      ['5. 돌에서 꺼내기', '조각이 빠듯하게 들어가는 돌덩이 정하기 → 네 자리 자물쇠', '깎는 조각(덜어 내기)과 소조, 한 덩이 대리석', '너비 24.5~27.0 / 높이 21.0~23.5 / 깊이 17.0~19.5 (모형 눈금). 자물쇠: 1499'],
+    ];
+    b.append(h('div', { class: 'tg' }, h('div', { style: { display: 'grid', gap: '16px' } },
+      h('div', null, h('h3', null, '한눈에'), h('ul', null,
+        h('li', null, '대상: 고등학교 미술 감상 · 수업 1차시(50분) 가운데 게임 20분 안팎'),
+        h('li', null, '인원: 2~4명 모둠, 모둠당 기기 1대(크롬북·태블릿·노트북·스마트폰 브라우저)'),
+        h('li', null, '흐름: 다섯 단계를 차례로 풉니다. 단계를 마칠 때마다 경당의 촛불이 하나씩 켜지고, 다섯 개가 켜지면 문이 열립니다. 그 뒤 ‘빛의 방’에서 자유롭게 빛을 놓고 사진을 남깁니다.'),
+        h('li', null, '조작: 조각 화면 아래의 시점 · 빛 · 옮기기 단추로 끌어서 움직일 것을 고릅니다. 화살표 단추와 ＋ － 단추, 키보드로도 모두 할 수 있습니다.'))),
+      h('div', null, h('h3', null, '학습 목표'), h('ol', null,
+        h('li', null, '빛의 방향과 보는 자리에 따라 입체 작품의 양감과 윤곽이 달라짐을 직접 조작해 확인하고 말로 설명할 수 있다.'),
+        h('li', null, '「피에타」의 삼각형 구도와 비례의 조절이 작품의 인상에 미치는 효과를 근거를 들어 해석할 수 있다.'),
+        h('li', null, '서명, 재료, 제작 방식 같은 정보를 작품과 자료에서 찾아 읽고, 확인된 사실과 해석 · 전해 오는 이야기를 구별할 수 있다.'))),
+      h('div', null, h('h3', null, '교육과정 연계'), p_('2022 개정 교육과정 고등학교 「미술」의 감상 영역과 연계됩니다. 작품을 시대적 · 사회적 맥락 속에서 이해하고, 조형 요소와 원리를 근거로 해석하며, 매체에 따른 감상 방법의 차이(평면과 입체)를 경험하는 활동입니다. 성취기준은 학교 교육과정에 맞추어 골라 주세요.')),
+      h('div', null, h('h3', null, '수업 흐름 (50분)'), h('ul', null,
+        h('li', null, '도입 5분: 교실 불을 끄고 손전등으로 석고상이나 구겨진 종이를 여러 방향에서 비춰 봅니다. “어느 쪽 빛에서 가장 울퉁불퉁해 보이나?”만 묻습니다. 모둠 이름을 정합니다.'),
+        h('li', null, '게임 20~25분: 모둠별 진행. 막히면 ‘힌트’(단계마다 3개)를 쓰게 하고, 연 횟수는 탈출 기록에 남습니다.'),
+        h('li', null, '빛의 방 5~10분: 엔딩에서 들어갑니다. 모둠이 고른 빛과 시점으로 사진을 한 장 남기고, 그 빛을 고른 까닭을 한 문장으로 붙입니다.'),
+        h('li', null, '정리 10분: 엔딩의 성찰 과제를 쓰고 모둠끼리 사진과 글을 견주어 봅니다. 탈출 기록 화면을 캡처해 제출합니다.'))),
+      h('details', null, h('summary', null, '단계별 퍼즐과 정답 펼치기 (학생 열람 주의)'),
+        h('div', { class: 'scroll', style: { marginTop: '10px' } }, h('table', null, h('thead', null, h('tr', null, ['단계', '퍼즐', '핵심 개념', '정답'].map(x => h('th', null, x)))), h('tbody', null, rows.map(r => h('tr', null, r.map(x => h('td', null, x))))))),
+        p_({ class: 'small muted', style: { marginTop: '10px' } }, '2D 화면에서는 빛과 시점이 정해진 칸으로만 움직입니다. 스치는 빛은 방향 90° · 높이 15°나 40°, 부드러운 빛은 방향 0°나 45° · 높이 15°나 40°, 내리는 빛은 높이 70°에서 맞습니다.')),
+      h('div', null, h('h3', null, '토의 질문'), h('ul', null,
+        h('li', null, '같은 조각인데 빛에 따라 마리아의 표정이 달라 보였는가? 어느 빛에서 가장 슬퍼 보였고, 왜 그렇게 느꼈는가?'),
+        h('li', null, '마리아의 몸이 실제 비례보다 크다는 것을 알기 전과 후, 작품이 다르게 보이는가? 사실과 달라도 ‘옳은’ 표현일 수 있을까?'),
+        h('li', null, '미술관의 조명과 받침 높이, 유리벽은 감상에 어떤 영향을 줄까? 내가 전시를 맡는다면 이 조각에 빛을 어떻게 놓겠는가?'),
+        h('li', null, '화면 속 3D 재현작으로 본 것과 실제 조각 앞에 서는 것은 무엇이 다를까? 재현작이 원작과 다른 점은 감상에 어떤 영향을 줄까?'))),
+      h('div', null, h('h3', null, '3D 모형에 대하여 (꼭 읽어 주세요)'), h('ul', null,
+        h('li', null, '화면의 조각은 원작을 스캔한 것이 아니라, 오늘날의 작가 Sujesh Nair가 3D 조각 프로그램으로 새로 빚은 재현작입니다(CC BY 4.0). 얼굴과 손, 옷 주름의 생김새, 바위와 둥근 받침, 전체 비례가 원작과 다릅니다. 특히 앞뒤 깊이가 원작보다 깊어 보입니다.'),
+        h('li', null, '모형의 띠에는 글자가 없습니다. 서명 글귀는 게임 안에 글로 적었습니다. 글자 모양과 줄임 표시까지 옮긴 것은 아니고, 낱말을 알아보기 쉽게 풀어 적은 꼴입니다(U는 원작처럼 V로 적음).'),
+        h('li', null, '대리석의 흰빛과 결, 경당의 벽과 받침, 조명은 게임을 위해 만든 것입니다. 실제 「피에타」는 유리벽 뒤에 있어 가까이 가거나 빛을 옮길 수 없습니다. 수업에서는 원작 사진을 함께 보여 주기를 권합니다.'))),
+      h('div', null, h('h3', null, '사실과 해석 구분'), h('ul', null,
+        h('li', null, '사실로 적은 것: 1498~1499년 제작(1498년 8월 계약), 주문자 장 드 빌레르 추기경, 카라라 대리석 한 덩이, 높이 약 174cm · 너비 약 195cm, 성 베드로 대성당 소장, 띠의 서명과 그것이 그의 유일한 서명이라는 점, 1972년의 훼손과 복원, 유리벽.'),
+        h('li', null, '해석으로 표시한 것: 높은 빛에서 표정이 더 깊이 잠겨 보인다는 느낌, 삼각형 구도가 주는 고요함, FACIEBAT(만들고 있었다)라는 시제를 고른 까닭.'),
+        h('li', null, '전해 오는 이야기로 표시한 것: 다른 조각가의 작품이라는 말을 듣고 밤에 이름을 새겼다는 바사리의 기록.'),
+        h('li', null, '지어낸 것: 관람 시간이 끝난 경당에 남았다는 설정, 촛불과 자물쇠, 문 옆의 명판(내용은 사실, 명판은 지어낸 것).'),
+        h('li', null, '‘※ 요약’ 표시가 붙은 미켈란젤로의 시는 원문을 우리말로 줄여 옮긴 것이며 직접 인용이 아닙니다.'))),
+      h('div', null, h('h3', null, '평가와 성찰'), h('ul', null,
+        h('li', null, '탈출 기록(이름, 걸린 시간, 힌트 수, 켠 촛불, 남긴 사진)을 캡처해 제출합니다. 속도보다 엔딩의 성찰 글과 빛의 방 사진에 붙인 한 문장을 중심으로 평가하기를 권합니다.'),
+        h('li', null, '개인 정보는 모으지 않습니다. 입력한 이름과 진행 상황은 이 브라우저의 저장소(localStorage, 키 pieta-room-v1)에만 남고 어떤 서버로도 보내지 않습니다. 사진은 기기에 내려받기만 합니다.'))),
+      h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
+        h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
+        h('li', null, '색에만 기대는 정보는 없습니다. 움직임 줄이기 설정을 켠 기기에서는 시점이 미끄러지지 않고 바로 바뀝니다. 소리는 쓰지 않습니다.'),
+        h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
+      h('div', null, h('h3', null, '자매 게임'), h('ul', null,
+        h('li', null, h('a', { href: 'https://ngryun.github.io/danwon-album/', target: '_blank', rel: 'noopener' }, '「단원의 화첩」 · 김홍도 방탈출')),
+        h('li', null, h('a', { href: 'https://ngryun.github.io/giverny-light/', target: '_blank', rel: 'noopener' }, '「지베르니의 빛」 · 클로드 모네 방탈출')),
+        h('li', null, h('a', { href: 'https://ngryun.github.io/yellow-house/', target: '_blank', rel: 'noopener' }, '「노란 집」 · 빈센트 반 고흐 방탈출')))),
+      h('div', null, h('h3', null, '진행 저장'), p_('같은 기기, 같은 브라우저에 자동 저장됩니다. 다음 반이 같은 기기를 쓸 때는 설정에서 ‘처음부터 다시’를 눌러 주세요.')),
+      h('div', null, h('h3', null, '출처'), creditBlock()))));
+  });
+}
+
+/* ---------- 게임 화면의 틀 ---------- */
+function renderTop() {
+  if (!topEl) return; topEl.innerHTML = ''; const n = Object.keys(S.solved).length;
+  topEl.append(h('span', { class: 'brand' }, '피에타의 빛'), h('span', { class: 'clock', id: 'clock', 'aria-label': '걸린 시간' }, fmt(S.endTime != null ? S.endTime : S.elapsed)),
+    h('ul', { class: 'candles', role: 'img', 'aria-label': `촛불 ${n} / 5` }, STAGES.map((s, i) => h('li', { class: i < n ? 'lit' : '' }))), h('span', { class: 'sp' }),
+    inLightRoom ? h('button', { class: 'hbtn', type: 'button', 'data-act': 'leave', onclick: () => { inLightRoom = false; render(); } }, '나가기') : h('button', { class: 'hbtn', type: 'button', 'data-act': 'hint', onclick: openHints }, '힌트'),
+    h('button', { class: 'hbtn', type: 'button', 'data-act': 'note', onclick: () => openNotebook() }, '수첩'), h('button', { class: 'hbtn', type: 'button', 'data-act': 'set', 'aria-label': '설정', onclick: openSettings }, '설정'));
+}
+function mountViewer(parent, withOv) {
+  ensureViewer(); parent.append(vhost);
+  if (ovEl) ovEl.remove(); ovEl = null;
+  if (withOv) { ovEl = h('svg', { class: 'ov', 'aria-hidden': 'false' }); vhost.append(ovEl); }
+  if (loadEl) vhost.append(loadEl);
+  V.canvas.setAttribute('aria-label', '미켈란젤로 「피에타」의 3D 재현 모형. 앉은 마리아가 숨진 예수를 무릎에 안고 있다. 화살표 키로 돌려 볼 수 있다.');
+}
+function gameFrame(panelFill, o) {
+  app.innerHTML = ''; topEl = h('header', { class: 'topbar' }); panelEl = h('aside', { class: 'panel', 'aria-label': '할 일' });
+  const col = h('div', { class: 'viewcol' }); mountViewer(col, true);
+  ctlEl = viewerControls(o); col.append(ctlEl);
+  app.append(h('div', { class: 'game' }, topEl, h('main', { class: 'stagewrap' }, col, panelEl)));
+  V.onChange = k => { ctlEl._upd(); if (stageLive) stageLive(k); }; V.onTap = (x, y) => { if (stageTap) stageTap(x, y); }; V.setLamp(true);
+  renderTop(); panelFill();
+}
+function renderGame() { gameFrame(() => { V.setCandles(Object.keys(S.solved).length); renderPanel(); }); }
+
+/* ---------- 빛의 방 ---------- */
+const PRESETS = [['스치는 빛', { az: 82, el: 18 }], ['부드러운 빛', { az: 20, el: 30 }], ['내리는 빛', { az: 10, el: 72 }], ['왼쪽 창의 빛', { az: -55, el: 42 }]];
+let photos = [];
+function takePhoto() {
+  const url = V.snapshot(); const im = new Image();
+  im.onload = () => {
+    const w = Math.min(1600, im.width), hh = Math.round(im.height * w / im.width), bar = Math.max(44, Math.round(w * .05)), c = mk(w, hh + bar), x = c.getContext('2d');
+    x.fillStyle = '#0d0c0b'; x.fillRect(0, 0, w, hh + bar); x.drawImage(im, 0, 0, w, hh);
+    x.fillStyle = '#efeae0'; x.textBaseline = 'middle'; x.font = `${Math.round(bar * .38)}px "Gowun Dodum", sans-serif`; x.fillText(`피에타의 빛 · ${S.name || '이름 없는 모둠'} · 빛 ${azKo(V.light.az)}, 높이 ${Math.round(V.light.el)}°`, bar * .4, hh + bar / 2, w * .58);
+    x.fillStyle = '#b3ab9d'; x.font = `${Math.round(bar * .28)}px "Gowun Dodum", sans-serif`; x.textAlign = 'right'; x.fillText('3D 모형: Sujesh Nair, CC BY 4.0 (고쳐 씀) · 원작: 미켈란젤로', w - bar * .4, hh + bar / 2, w * .38);
+    const out = c.toDataURL('image/jpeg', .9); S.photos = (S.photos || 0) + 1; save(); photos.unshift(out); photos = photos.slice(0, 4);
+    const a = h('a', { href: out, download: `pieta-light-${S.photos}.jpg` }); document.body.append(a); a.click(); a.remove(); toast('사진을 내려받았습니다.'); const st = $('#photo-strip'); if (st) { st.innerHTML = ''; photos.forEach((p, i) => st.append(h('img', { src: p, alt: `찍은 사진 ${i + 1}` }))); }
+  };
+  im.src = url;
+}
+function renderLightRoom() {
+  gameFrame(() => {
+    V.setCandles(5); V.setBlock(null); clearOv(); ctlEl._setMode('light'); stageTap = null;
+    const sl = lightSliders(), pw = V.is3D ? slider('빛의 세기', .4, 1.6, .05, V.light.power, v => Math.round(v * 100) + '%', v => V.setLight({ power: v }), 'sl-pw') : null;
+    stageLive = k => { if (k === 'light') sl._sync(); };
+    panelEl.append(h('div', { class: 'stack' }, h('div', null, h('div', { class: 'step-k' }, 'Stanza della luce'), h('h2', null, '빛의 방')),
+      p_('이제 문제는 없다. 빛과 시점을 마음대로 놓고, 이 조각이 가장 잘 보인다고 생각하는 한 장면을 사진으로 남겨 보자.'),
+      sl, pw, h('div', { class: 'row', role: 'group', 'aria-label': '빛 미리 놓기' }, PRESETS.map(([ko, l]) => h('button', { class: 'btn', type: 'button', onclick: () => V.setLight(l) }, ko))),
+      !V.is3D ? p_({ class: 'small muted' }, '2D 화면에서는 정면에서만 빛을 옮길 수 있고, 시점을 돌리면 빛은 오른쪽 위에 놓입니다.') : null,
+      h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'photo', onclick: takePhoto }, '사진 찍기 (내려받기)'),
+      h('div', { class: 'photo-strip', id: 'photo-strip' }, photos.map((p, i) => h('img', { src: p, alt: `찍은 사진 ${i + 1}` }))),
+      h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '사진에 붙일 한 문장'), p_('“우리는 빛을 (어디)에 두었다. 그러자 (무엇)이 (어떻게) 보였다.” 모둠의 사진 아래에 이 문장을 채워 적어 보자.')),
+      p_({ class: 'small muted' }, '사진 아래에는 모형의 출처가 함께 찍힙니다. 사진은 이 기기에만 저장되고 어디로도 보내지 않습니다.'),
+      h('button', { class: 'btn wide', type: 'button', 'data-act': 'leave2', onclick: () => { inLightRoom = false; render(); } }, '탈출 기록으로 돌아가기')));
+  });
+}
+
+/* ---------- 엔딩 ---------- */
+function finishGame() { S.phase = 'end'; S.endTime = S.elapsed; const d = new Date(); S.endDate = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; save(); render(); window.scrollTo(0, 0); }
+function renderEnding() {
+  app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
+  const pic = h('div', { class: 'pic' }); mountViewer(pic, false);
+  V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(5); V.setLamp(false); V.mode = 'cam'; V.setLight({ az: -40, el: 38, power: 1 }, true); V.setCam({ az: 0, el: V.is3D ? 2 : 12, zoom: 1, px: 0, py: 0 }, true);
+  const name = S.name || '이름 없는 모둠';
+  app.append(h('main', { class: 'ending' },
+    h('div', null, h('div', { class: 'kicker' }, 'Pietà · 1498–1499'), h('h1', null, '다섯 촛불이 켜지고, 문이 열렸다')), pic,
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'lightroom', onclick: () => { inLightRoom = true; render(); window.scrollTo(0, 0); } }, '빛의 방으로 들어가기'), h('span', { class: 'small muted' }, '빛과 시점을 마음대로 놓고 사진을 남기는 방입니다.')),
+    h('div', { class: 'epi' },
+      p_('경당의 문이 열리고 새벽빛이 들어온다. 등 하나로 비추던 조각이 이번에는 창에서 오는 빛을 받는다. 빛이 달라지자 조각도 다시 달라 보인다.'),
+      p_('오늘 익힌 것은 조각을 보는 다섯 가지 방법이다. 빛을 옮겨 덩어리를 읽고, 돌아가며 윤곽을 견주고, 전체의 큰 꼴을 찾고, 남은 글자를 읽고, 돌덩이에서 형상이 나온 과정을 거꾸로 짚어 보았다.'),
+      p_('이 조각은 1972년에 망치로 공격받아 마리아의 팔과 얼굴 일부가 부서졌고, 복원을 거쳐 지금은 유리벽 뒤에 놓여 있다. 오백 년 넘게 남은 돌도 지키는 사람이 있어야 남는다.')),
+    h('div', { class: 'cert' }, h('span', { class: 'stamp', 'aria-hidden': 'true' }, 'LUX · PIETATIS'), h('div', { class: 'head' }, '탈출 기록'),
+      h('dl', null, h('dt', null, '이름 · 모둠'), h('dd', null, name), h('dt', null, '걸린 시간'), h('dd', null, fmt(S.endTime || S.elapsed)), h('dt', null, '연 힌트'), h('dd', null, `${S.hints}개`), h('dt', null, '켠 촛불'), h('dd', null, `${Object.keys(S.solved).length} / 5`), h('dt', null, '빛의 방 사진'), h('dd', null, `${S.photos || 0}장`), h('dt', null, '날짜'), h('dd', null, S.endDate || '')),
+      p_({ class: 'small', style: { color: 'var(--marble-mute)' } }, '이 화면을 캡처해 선생님께 제출하세요. 기록은 이 브라우저에만 남고 어디로도 보내지 않습니다.')),
+    h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '수업 정리 · 내가 놓는 빛'),
+      p_('학교나 동네에 있는 입체물(동상, 조형물, 건물의 한 모서리, 교실의 석고상) 하나를 고르세요. 해가 드는 시간이나 조명, 서는 자리를 바꾸어 두 번 보고, 무엇이 어떻게 달라 보였는지 세 문장으로 쓰세요. 오늘 배운 낱말(스치는 빛, 양감, 윤곽, 정면, 삼각형 구도) 가운데 둘 이상을 넣습니다.'),
+      p_('모둠 친구의 글을 읽고, 그 입체물에 가장 어울린다고 생각하는 빛의 방향을 한 문장으로 권해 주세요.')),
+    h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '화면 속 조각에 대하여'), creditBlock()),
+    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => openNotebook('notes') }, '수첩 보기'), h('button', { class: 'btn', type: 'button', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정'), resetButton())));
+}
+
+/* ---------- 시작 화면 ---------- */
+let draftName = '';
+function renderTitle() {
+  app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
+  const hero = h('div', { class: 'hero' }); mountViewer(hero, false);
+  V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(0); V.setLamp(false); V.mode = 'cam'; V.setLight({ az: 45, el: 40, power: 1 }, true); V.setCam({ az: 0, el: V.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, true);
+  const saved = load(), resumable = saved && saved.phase !== 'title';
+  const start = () => { const cl = S.classic, q = S.quality; S = fresh(); S.classic = cl; S.quality = q; S.name = draftName.trim().slice(0, 24); S.phase = 'play'; save(); render(); window.scrollTo(0, 0); };
+  const inp = h('input', { id: 'name', type: 'text', maxlength: '24', autocomplete: 'off', placeholder: '예: 3모둠 카라라', value: draftName, oninput: e => { draftName = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') start(); } });
+  app.append(h('main', { class: 'title' }, hero,
+    h('div', { class: 'side' },
+      h('div', { class: 'kicker' }, 'Michelangelo · Pietà'),
+      h('h1', null, '피에타의 빛'),
+      p_({ class: 'sub' }, '미켈란젤로의 조각을 빛과 시점으로 읽는 3D 방탈출'),
+      h('div', { class: 'story' }, '관람 시간이 끝난 밤, 견학 온 미술반이 경당에 남았다. 불 꺼진 경당에는 등 하나와 꺼진 촛대 다섯. 조각을 보는 법을 하나 익힐 때마다 촛불이 하나씩 켜지고, 다섯이 모두 켜지면 문이 열린다.', h('small', null, '지어낸 이야기입니다. 실제 「피에타」는 유리벽 뒤에 있어 가까이 갈 수 없습니다.')),
+      h('div', { class: 'facts-line' }, h('span', null, h('b', null, '5'), ' 단계'), h('span', null, h('b', null, '20'), ' 분 안팎'), h('span', null, h('b', null, '2~4'), ' 명 모둠'), h('span', null, '고등학교 미술 감상')),
+      h('div', { class: 'start-card' },
+        h('label', { for: 'name' }, '이름 또는 모둠 이름 (선택)'), inp,
+        resumable ? h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'resume', onclick: () => { S = saved; render(); window.scrollTo(0, 0); } }, saved.phase === 'end' ? '탈출 기록 다시 보기' : `이어서 하기 · ${STAGES[Math.min(saved.stage, 4)].n}단계`) : null,
+        h('button', { class: 'btn wide' + (resumable ? '' : ' primary'), type: 'button', 'data-act': 'start', onclick: start }, resumable ? '처음부터 새로 하기' : '경당에 들어가기'),
+        h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', 'data-act': 'teacher', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정')),
+        h('div', { class: 'tiny' }, V.is3D ? '조각을 끌어 돌려 볼 수 있습니다. ' : '이 기기에서는 가벼운 2D 화면으로 진행합니다. ', '진행 기록은 이 기기에만 저장됩니다.')),
+      p_({ class: 'small muted' }, '화면의 조각은 원작의 스캔이 아니라 오늘날의 작가가 새로 빚은 3D 재현작으로, 세부가 원작과 다릅니다. 3D 모형: “', h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener' }, CREDIT.title), '” · ', CREDIT.author, ' · ', CREDIT.license, ', 면 수와 질감을 줄이고 재질을 고쳐 사용. three.js (MIT).'))));
+}
+
+function render() {
+  afterViewer = render;
+  if (S.phase === 'title') renderTitle();
+  else if (S.phase === 'end') { if (inLightRoom) renderLightRoom(); else renderEnding(); }
+  else renderGame();
+}
+
+/* ---------- 시계와 시작 ---------- */
+setInterval(() => { if (S.phase !== 'play' || document.hidden) return; S.elapsed++; const c = $('#clock'); if (c) c.textContent = fmt(S.elapsed); if (S.elapsed % 5 === 0) save(); }, 1000);
+window.addEventListener('pagehide', save);
+{ const sv = load(); if (sv) { S.classic = !!sv.classic; S.quality = sv.quality || 'auto'; } }
+render();
+})();
+</script>
+</body>
+</html>
