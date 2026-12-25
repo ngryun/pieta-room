@@ -227,6 +227,24 @@ input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-
 .reflection dt{font-weight:700;color:#855616}
 .reflection dd{white-space:pre-wrap;font-weight:400}
 .cert .btn.primary{background:var(--marble-ink);color:var(--marble);border-color:var(--marble-ink)}
+.group-record{display:grid;gap:8px;min-width:0;border-top:1px solid var(--marble-line);padding-top:10px}
+.group-record summary{cursor:pointer;padding:9px 0;min-height:44px;font-weight:700}
+.group-record table{table-layout:fixed;line-height:1.5}
+.group-record th,.group-record td{border-color:var(--marble-line);padding:10px;word-break:keep-all;overflow-wrap:anywhere}
+.group-record th{background:#e7dfd1;color:#684412;white-space:normal}
+.group-record th:first-child{width:4.8em;text-align:center}
+.group-record td:last-child{background:#fbf6eb}
+.group-record summary+div{margin:4px 0 8px}
+.group-record .group-caption{margin-top:12px;overflow-wrap:anywhere}
+.group-record .btn{justify-self:start}
+@media (max-width:650px){
+  .group-record thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .group-record table,.group-record tbody,.group-record tr,.group-record td{display:block}
+  .group-record th[scope=row]{display:block;width:100%;text-align:left}
+  .group-record td::before{content:attr(data-label);display:block;color:#855616;font-weight:700}
+  .group-record td{border-top:0}
+  .group-record tr+tr{margin-top:10px}
+}
 @media (max-width:540px){
   .cert{padding:16px}
   .cert .stamp{width:60px;height:60px;font-size:.56rem;top:10px}
@@ -1162,15 +1180,19 @@ const REFLECTION = [
   ['friend', '친구의 한마디', '친구가 짚어 준 부분이나 기억에 남는 말을 적어 보세요.'],
   ['after', '다시 본 내 생각', '다시 보니 무엇이 달라졌나요? 생각이 같다면 어떤 근거가 더 분명해졌나요?'],
 ];
+const WRITERS = [0, 1, 2, 3];
+function reflectionCells(i) {
+  return REFLECTION.map(([key]) => S.reflections[i]?.[key]?.trim() || '');
+}
+function groupRows() {
+  return WRITERS.map(i => ({ number: i + 1, cells: reflectionCells(i) })).filter(row => row.cells.some(Boolean));
+}
 function reflectionRows(i) {
-  return REFLECTION.flatMap(([key, label]) => {
-    const value = S.reflections[i]?.[key]?.trim();
-    return value ? [[label, value]] : [];
-  });
+  return reflectionCells(i).flatMap((value, j) => value ? [[REFLECTION[j][1], value]] : []);
 }
 function writerPicker(onChange) {
   return h('div', { class: 'writers', role: 'group', 'aria-label': '모둠에서 내 번호 선택' },
-    [0, 1, 2, 3].map(i => h('button', { type: 'button', 'data-writer': i, onclick: () => {
+    WRITERS.map(i => h('button', { type: 'button', 'data-writer': i, onclick: () => {
       if (S.writer === i) return;
       S.writer = i; const saved = save(); refreshRecord();
       if (onChange) onChange(saved);
@@ -1190,6 +1212,17 @@ function refreshRecord() {
     ? h('dl', null, rows.map(([label, text]) => [h('dt', null, label), h('dd', null, text)]))
     : p_({ class: 'small' }, '내 번호를 고르고 친구의 말을 듣기 전과 후의 생각을 남겨 보세요. 생각이 그대로라면 그 이유를 적어도 좋습니다.'));
   $('#edit-entry').textContent = `${S.writer + 1}번 · 내 생각 ${rows.length ? '고쳐 쓰기' : '적기'}`;
+  const group = groupRows();
+  $('#group-count').textContent = `모둠원 생각 비교하기 · ${group.length}명`;
+  const preview = $('#group-preview');
+  preview.replaceChildren(group.length
+    ? h('table', { 'aria-label': '모둠원별 대화 전후의 생각' },
+      h('thead', null, h('tr', null, ['모둠원', ...REFLECTION.map(([, label]) => label)].map(label => h('th', { scope: 'col' }, label)))),
+      h('tbody', null, group.map(({ number, cells }) => h('tr', null,
+        h('th', { scope: 'row' }, `${number}번`),
+        cells.map((value, i) => h('td', { 'data-label': REFLECTION[i][1] }, value || '—'))))))
+    : p_({ class: 'small' }, '아직 적은 글이 없습니다. 각자 번호를 고르고 내 생각을 적어 보세요.'));
+  if (S.caption.trim()) preview.append(p_({ class: 'group-caption' }, h('b', null, '빛의 방 · 모둠의 한 문장'), h('br'), S.caption.trim()));
 }
 function reflectionEditor(pane) {
   const fields = h('div', { class: 'stack' }), status = p_({ class: 'small muted', role: 'status' });
@@ -1325,6 +1358,7 @@ function openTeacher() {
       h('div', null, h('h3', null, '평가와 성찰'), h('ul', null,
         h('li', null, '모둠 안에서 1~4번을 정합니다. 게임 중 ‘수첩 → 내 생각’에 처음 해석을 적고, 친구가 짚은 부분을 다시 본 뒤 같은 번호에 친구의 말과 자신의 생각을 이어 씁니다. 작성은 선택입니다.'),
         h('li', null, '엔딩의 ‘친구와 나눈 생각’에서 자기 번호를 골라 글을 고치거나 ‘내 탈출 기록 내려받기’로 제출용 이미지를 저장합니다. 한 기기에서 서로의 글을 볼 수 있으니 실명 대신 번호를 사용하세요.'),
+        h('li', null, '‘모둠원 생각 비교하기’를 펼치면 각자가 친구의 어떤 말에 주목했는지 비교할 수 있습니다. ‘모둠 탈출 기록 내려받기’를 누르면 글을 쓴 모둠원들의 생각과 ‘빛의 방’에서 적은 한 문장을 PNG 한 장으로 저장합니다.'),
         h('li', null, '친구의 말이 작품의 어느 부분을 다시 보게 했는지, 그 관찰로 해석을 어떻게 다듬었는지 살펴보세요. 처음 생각을 유지하면서 그 근거가 더 구체적이 된 경우도 의미 있는 성찰입니다.'),
         h('li', null, '모둠이 사진을 고를 때 친구의 관찰을 듣고 해석을 어떻게 다듬었는지 들어 보세요. ‘내가 놓는 빛’에서는 빛이나 시점에 따라 조형물이 달라 보이는 까닭을 양감이나 윤곽을 들어 설명하는지 살펴보세요.'),
         h('li', null, '입력한 이름과 진행 상황, 개인별 글은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
@@ -1437,34 +1471,38 @@ function escapeStats() {
   return [['이름 · 모둠', S.name || '이름 없는 모둠'], ['걸린 시간', fmt(S.endTime ?? S.elapsed)], ['연 힌트', `${S.hints}개`],
     ['켠 촛불', `${Object.keys(S.solved).length} / 5`], ['빛의 방 사진', `${S.photos || 0}장`], ['날짜', S.endDate || '']];
 }
-/* 긴 글도 화면 크기에 관계없이 선택한 한 사람의 기록만 한 장에 담는다. */
+const recordFont = size => `${size}px "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
+function wrapRecordText(ctx, value, width) {
+  const lines = [];
+  let line = '';
+  for (const word of value.split(/\s+/)) {
+    const next = line ? line + ' ' + word : word;
+    if (ctx.measureText(next).width <= width) { line = next; continue; }
+    if (line) lines.push(line);
+    line = '';
+    for (const ch of word) {
+      if (ctx.measureText(line + ch).width > width) { lines.push(line); line = ''; }
+      line += ch;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function saveRecordImage(canvas, filename) {
+  const link = h('a', { href: canvas.toDataURL('image/png'), download: filename });
+  document.body.append(link); link.click(); link.remove();
+}
 function downloadRecord() {
   const width = 1080, pad = 78, lineWidth = width - 2 * pad;
   const canvas = mk(width, 1), ctx = canvas.getContext('2d');
-  const font = size => `${size}px "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif`;
-  ctx.font = font(34);
-  const entries = reflectionRows(S.writer).map(([label, value]) => {
-    const lines = [];
-    let line = '';
-    for (const word of value.split(/\s+/)) {
-      const next = line ? line + ' ' + word : word;
-      if (ctx.measureText(next).width <= lineWidth) { line = next; continue; }
-      if (line) lines.push(line);
-      line = '';
-      for (const ch of word) {
-        if (ctx.measureText(line + ch).width > lineWidth) { lines.push(line); line = ''; }
-        line += ch;
-      }
-    }
-    if (line) lines.push(line);
-    return { label, lines };
-  });
+  ctx.font = recordFont(34);
+  const entries = reflectionRows(S.writer).map(([label, value]) => ({ label, lines: wrapRecordText(ctx, value, lineWidth) }));
   canvas.height = 560 + entries.reduce((sum, e) => sum + 98 + e.lines.length * 52, 0);
   const ink = '#26221d', gold = '#855616';
   ctx.fillStyle = '#f1ede4'; ctx.fillRect(0, 0, width, canvas.height);
   ctx.strokeStyle = '#bca888'; ctx.lineWidth = 2; ctx.strokeRect(30, 30, width - 60, canvas.height - 60);
   const text = (s, x, y, size, color, max = lineWidth) => {
-    ctx.fillStyle = color; ctx.font = font(size); ctx.fillText(s, x, y, max);
+    ctx.fillStyle = color; ctx.font = recordFont(size); ctx.fillText(s, x, y, max);
   };
   text('피에타의 빛    /    PIETÀ', pad, 108, 28, gold);
   ctx.fillStyle = ink; ctx.font = '62px "Song Myung","AppleMyungjo",serif'; ctx.fillText('탈출 기록', pad, 199);
@@ -1483,8 +1521,75 @@ function downloadRecord() {
     for (const line of lines) { y += 52; text(line, pad, y, 34, ink); }
     y += 44;
   }
-  const link = h('a', { href: canvas.toDataURL('image/png'), download: `pieta-record-${S.writer + 1}.png` });
-  document.body.append(link); link.click(); link.remove();
+  saveRecordImage(canvas, `pieta-record-${S.writer + 1}.png`);
+}
+
+/* 모둠원별로 가장 긴 칸에 맞춰 행 높이를 먼저 정한다. */
+function downloadGroupRecord() {
+  const width = 2160, pad = 84, tableWidth = width - 2 * pad, numberWidth = 144;
+  const column = (tableWidth - numberWidth) / REFLECTION.length, inset = 30, lineHeight = 49;
+  const start = pad + numberWidth, tableTop = 372, headerHeight = 94;
+  const canvas = mk(width, 1), ctx = canvas.getContext('2d');
+  ctx.font = recordFont(34);
+  const rows = groupRows().map(({ number, cells }) => {
+    const lines = cells.map(value => wrapRecordText(ctx, value || '—', column - 2 * inset));
+    const height = Math.max(2, ...lines.map(cell => cell.length)) * lineHeight + 56;
+    return { number, lines, height };
+  });
+  const caption = wrapRecordText(ctx, S.caption.trim(), tableWidth - 2 * inset);
+  const bodyHeight = rows.length ? rows.reduce((sum, row) => sum + row.height, 0) : 140;
+  canvas.height = tableTop + headerHeight + bodyHeight + (caption.length ? 110 + lineHeight * caption.length : 0) + pad;
+  const ink = '#26221d', gold = '#855616', rule = '#cfc5b3', paper = '#f4efe5';
+  function fill(x, y, w, height, color) {
+    ctx.fillStyle = color; ctx.fillRect(x, y, w, height);
+  }
+  function text(value, x, y, size, color, align = 'left', limit = tableWidth) {
+    ctx.textAlign = align; ctx.fillStyle = color; ctx.font = recordFont(size);
+    ctx.fillText(value, x, y, limit);
+  }
+  fill(0, 0, width, canvas.height, paper);
+  ctx.strokeStyle = '#bca888'; ctx.lineWidth = 2; ctx.strokeRect(32, 32, width - 64, canvas.height - 64);
+  const stats = escapeStats();
+  text('피에타의 빛    /    PIETÀ', pad, 109, 30, gold);
+  text(stats[5][1], width - pad, 109, 30, gold, 'right');
+  ctx.textAlign = 'left'; ctx.fillStyle = ink; ctx.font = '72px "Song Myung","AppleMyungjo",serif';
+  ctx.fillText('모둠 탈출 기록', pad, 205);
+  text(stats[0][1], width - pad, 202, 44, ink, 'right', tableWidth * .62);
+  fill(pad, 246, tableWidth, 2, rule);
+  stats.slice(1, 5).forEach(([label, value], i) => {
+    const x = pad + i * tableWidth / 4;
+    text(label, x, 322, 31, gold); text(value, x + 198, 323, 37, ink, 'left', 255);
+  });
+  fill(pad, tableTop, tableWidth, headerHeight, ink);
+  text('모둠원', pad + numberWidth / 2, tableTop + 60, 31, paper, 'center');
+  REFLECTION.forEach(([, label], i) => {
+    const x = start + i * column;
+    if (i) text('→', x, tableTop + 60, 36, '#f0c97e', 'center');
+    text(label, x + column / 2, tableTop + 60, 37, i === 2 ? '#f0c97e' : paper, 'center');
+  });
+  let y = tableTop + headerHeight;
+  if (!rows.length) {
+    text('아직 작성한 글이 없습니다.', width / 2, y + 83, 34, gold, 'center');
+    y += bodyHeight;
+  }
+  for (const { number, lines, height } of rows) {
+    fill(pad, y, numberWidth, height, '#e9dfca');
+    fill(start, y, column * 2, height, '#fffcf6');
+    fill(start + column * 2, y, column, height, '#faf0d9');
+    text(`${number}번`, pad + numberWidth / 2, y + 64, 36, gold, 'center');
+    lines.forEach((cell, i) => {
+      const x = start + i * column;
+      fill(x, y, 2, height, rule);
+      cell.forEach((line, j) => text(line, x + inset, y + 64 + j * lineHeight, 34, ink, 'left', column - 2 * inset));
+    });
+    y += height;
+    fill(pad, y - 2, tableWidth, 2, rule);
+  }
+  if (caption.length) {
+    text('빛의 방  ·  모둠의 한 문장', pad + inset, y + 72, 30, gold);
+    caption.forEach((line, j) => text(line, pad + inset, y + 131 + j * lineHeight, 34, ink));
+  }
+  saveRecordImage(canvas, 'pieta-group-record.png');
 }
 function renderEnding() {
   app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
@@ -1504,8 +1609,11 @@ function renderEnding() {
         h('div', { id: 'my-entry', 'aria-live': 'polite' }),
         h('div', { class: 'row' },
           h('button', { class: 'btn', id: 'edit-entry', type: 'button', onclick: () => openNotebook('reflection') }),
-          h('button', { class: 'btn primary', type: 'button', 'data-act': 'record', onclick: downloadRecord }, '내 탈출 기록 내려받기'))),
-      p_({ class: 'small' }, '선택한 번호의 글과 모둠의 탈출 기록을 한 장의 이미지로 저장합니다. 이 화면을 캡처해도 됩니다. 기록은 자동으로 전송되지 않습니다.')),
+          h('button', { class: 'btn', type: 'button', 'data-act': 'record', onclick: downloadRecord }, '내 탈출 기록 내려받기'))),
+      h('section', { class: 'group-record', 'aria-label': '모둠 탈출 기록' },
+        h('details', null, h('summary', { id: 'group-count' }), h('div', { id: 'group-preview' })),
+        h('button', { class: 'btn primary', type: 'button', 'data-act': 'group-record', onclick: downloadGroupRecord }, '모둠 탈출 기록 내려받기'),
+        p_({ class: 'small' }, '한 칸이라도 쓴 모둠원 모두의 글과 ‘빛의 방’에서 적은 한 문장을 이미지 한 장으로 저장합니다. 기록은 자동으로 전송되지 않습니다.'))),
     h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '수업 정리 · 내가 놓는 빛'),
       p_('학교나 동네에서 동상, 건물 모서리, 석고상처럼 입체로 된 대상을 하나 고르세요. 「피에타」의 옷주름이나 두 사람의 윤곽을 떠올려 보세요. 언제, 어디에서 보면 그 대상의 특징이 잘 드러날까요?'),
       p_('빛과 보는 자리 중 하나만 바꾸어 두 번 관찰하세요. 예상한 모습과 실제로 보인 차이, 그 까닭을 세 문장으로 쓰세요. 오늘 배운 낱말(스치는 빛, 양감, 윤곽, 정면, 삼각형 구도) 가운데 둘 이상을 넣습니다.'),
