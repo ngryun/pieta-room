@@ -102,10 +102,10 @@ a{color:var(--gold)}
 .topbar{background:var(--glass);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px 14px;min-height:56px;padding:6px max(12px,env(safe-area-inset-left,0px));flex-wrap:wrap;z-index:5}
 .brand{font-family:var(--f-display);font-size:1.25rem;white-space:nowrap;background:none;border:0;padding:0 4px;min-height:44px}
 .clock{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.candles{display:flex;gap:6px;align-items:flex-end;margin:0;padding:0;list-style:none}
+.candles{display:flex;gap:6px;align-items:flex-end;margin:0;padding:9px 0 0;list-style:none}
 .candles li{width:10px;height:22px;border-radius:2px 2px 1px 1px;background:#4a453d;position:relative}
 .candles li.lit{background:#e9dfc8}
-.candles li.lit::before{content:"";position:absolute;left:50%;top:-11px;width:8px;height:11px;margin-left:-4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff2c2,#f0a53c 70%,rgba(240,165,60,0));box-shadow:0 0 10px 3px rgba(240,170,70,.45)}
+.candles li.lit::before,.wick2d::before{content:"";position:absolute;left:0;bottom:100%;width:100%;aspect-ratio:1/1.58;background:var(--flame) center/100% 100% no-repeat;transform-origin:50% 96%;transform:translateY(4%) rotate(var(--tilt,0rad)) scaleY(var(--height,1));filter:drop-shadow(0 0 4px rgba(255,169,55,var(--glow,.7))) drop-shadow(0 0 3px #ffb53e88)}
 .topbar .sp{flex:1}
 .hbtn{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;font-size:14.5px;white-space:nowrap}
 .hbtn:hover{border-color:var(--gold)}
@@ -115,7 +115,10 @@ a{color:var(--gold)}
 .vhost canvas.gl{display:block;width:100%;height:100%;touch-action:none;outline-offset:-3px;cursor:grab}
 .vhost canvas.gl:active{cursor:grabbing}
 .vhost .v2d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;touch-action:none;cursor:grab}
-.vhost .v2d img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;transition:transform .2s}
+.v2frame{position:relative;overflow:hidden;transform-origin:55% 30%;transition:transform .2s}
+.v2frame img{display:block;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-drag:none}
+.wick2d{position:absolute;transform:translateX(-50%);pointer-events:none}
+.wick2d::before{aspect-ratio:1/2}
 .vhost svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vhost svg.ov .hd{pointer-events:auto;cursor:grab;touch-action:none}
 .vhost .v2note{position:absolute;left:8px;top:8px;font-size:.78rem;color:var(--muted);background:rgba(7,6,5,.7);padding:3px 8px;border-radius:6px}
@@ -520,7 +523,7 @@ function paintPlinth(x, w, hh) {   // 받침의 잿빛 흰 돌
 }
 function glowTex() { const c = mk(64, 64), x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,190,1)'); g.addColorStop(.25, 'rgba(255,196,110,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 
-function flameTex() {
+function flameCanvas() {
   const c = mk(64, 128), x = c.getContext('2d');
   x.scale(1, 2);
   const fire = x.createRadialGradient(32, 40, 0, 32, 40, 31);
@@ -532,7 +535,25 @@ function flameTex() {
   x.shadowColor = '#ff9c24'; x.shadowBlur = 7; x.fillStyle = fire; x.fill();
   x.shadowBlur = 0; x.strokeStyle = '#793216'; x.lineWidth = 3;
   x.beginPath(); x.moveTo(32, 62); x.quadraticCurveTo(32, 57, 29, 54); x.stroke();
-  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+  return c;
+}
+const flameArt = flameCanvas();
+document.documentElement.style.setProperty('--flame', 'url(' + flameArt.toDataURL() + ')');
+// 모든 화면에서 심지를 고정하고 불꽃마다 다른 속도로 움직인다. 한 주기는 엔딩 영상과 같은 32초다.
+function flameMotion(i, phase) {
+  const breeze = Math.sin(5 * phase - .7 * i);
+  const sway = Math.sin((13 + i) * phase + 2.4 * i + .85 * breeze);
+  const ripple = Math.sin((31 + 3 * i) * phase + 4.7 * i);
+  const flutter = Math.sin((73 + 5 * i) * phase + 1.6 * i);
+  const tilt = (.78 + .22 * breeze) * (.19 * sway + .09 * ripple + .04 * flutter);
+  const lift = .10 * Math.cos((23 + 2 * i) * phase + 3.8 * i) + .05 * ripple + .035 * flutter;
+  return { tilt, lift, glow: .65 + 1.3 * lift };
+}
+function setFlameStyle(el, i, phase) {
+  const { tilt, lift, glow } = flameMotion(i, phase);
+  el.style.setProperty('--tilt', -tilt + 'rad');
+  el.style.setProperty('--height', 1 + lift);
+  el.style.setProperty('--glow', glow);
 }
 
 /* 대리석 재질: 흰 바탕, 옅은 잿빛 결, 빛이 살짝 스며드는 느낌(감싸는 빛) */
@@ -615,7 +636,7 @@ function createViewer3D(host, opts) {
   mesh(new T.BoxGeometry(3.34, .12, 2.44), mPlinth, 0, PL - .06, 0, true, true);
   /* 촛대 다섯 */
   const tGlow = keep(glowTex()); const mBrass = std({ color: 0x8a6a34, roughness: .38, metalness: .85 }), mWax = std({ color: 0xe9dfc8, roughness: .7 });
-  const candles = [], tFlame = keep(flameTex());
+  const candles = [], tFlame = keep(new T.CanvasTexture(flameArt)); tFlame.encoding = T.sRGBEncoding;
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * .5, g = new T.Group(); g.position.set(x, PL, 1.07); g.scale.setScalar(.5); room.add(g);
     const add = (geo, m, y) => { const o = new T.Mesh(keep(geo), m); o.position.y = y; g.add(o); return o; };
@@ -698,18 +719,12 @@ function createViewer3D(host, opts) {
     candles.forEach(({ wick, glow, flame }, i) => {
       wick.visible = i < n;
       if (!wick.visible) return;
-      // 심지를 축으로 불꽃마다 다른 속도로 기울고 일렁인다. 정수 배로 겹쳐 32초 영상의 양 끝을 잇는다.
-      const breeze = Math.sin(5 * phase - .7 * i);
-      const sway = Math.sin((13 + i) * phase + 2.4 * i + .85 * breeze);
-      const ripple = Math.sin((31 + 3 * i) * phase + 4.7 * i);
-      const flutter = Math.sin((73 + 5 * i) * phase + 1.6 * i);
-      const tilt = (.78 + .22 * breeze) * (.19 * sway + .09 * ripple + .04 * flutter);
-      const lift = .10 * Math.cos((23 + 2 * i) * phase + 3.8 * i) + .05 * ripple + .035 * flutter;
+      const motion = flameMotion(i, phase), { tilt, lift } = motion;
       flame.material.rotation = tilt;
       flame.scale.set(.078 * (1 - .45 * lift), .155 * (1 + lift), 1);
       glow.material.rotation = tilt;
       glow.scale.setScalar(.34 * (1 + .55 * lift));
-      glow.material.opacity = .65 + 1.3 * lift;
+      glow.material.opacity = motion.glow;
       light += .05 * (1 + lift);
     });
     candleLight.intensity = light; dirty = true;
@@ -819,16 +834,36 @@ function createViewer2D(host, opts) {
   opts = opts || {};
   const V = { is3D: false, host, light: { az: 45, el: 40, power: 1 }, cam: { az: 0, el: 12, zoom: 1, px: 0, py: 0 }, mode: 'cam', stats: { fps: 0, tris: 0, model: '2D' }, onChange: null, disposed: false, tier: -1 };
   const img = h('img', { alt: '', draggable: 'false' });
-  const box = h('div', { class: 'v2d', tabindex: '0', role: 'img' }, img); host.append(box);
+  const wicks = STAGES.map(() => h('i', { class: 'wick2d', hidden: true, 'aria-hidden': 'true' }));
+  const picture = h('div', { class: 'v2frame' }, img, wicks);
+  const box = h('div', { class: 'v2d', tabindex: '0', role: 'img' }, picture); host.append(box);
   const note = h('div', { class: 'v2note', hidden: true }, '빛은 정면에서만 옮길 수 있어요'); host.append(note);
   const cache = {}; let failed = false;
   const srcOf = () => V.close ? 'assets/v2d/c_sash.webp' : (V.cam.az === 0 && V.cam.el === 12) ? `assets/v2d/l_${v2name(V.light.az)}_${V.light.el}.webp` : `assets/v2d/v_${v2name(V.cam.az)}_${v2name(V.cam.el)}.webp`;
   V.frontOnly = () => V.cam.az === 0 && V.cam.el === 12;
-  function layout() { const r = host.getBoundingClientRect(), s = Math.max(40, Math.min(r.width, r.height)); img.style.width = img.style.height = s + 'px'; const z = V.close ? 1 : 1 / V.cam.zoom; img.style.transformOrigin = '55% 30%'; img.style.transform = z > 1.01 ? `scale(${z.toFixed(3)})` : 'none'; }
+  function layout() {
+    const r = host.getBoundingClientRect(), s = Math.max(40, Math.min(r.width, r.height));
+    picture.style.width = picture.style.height = s + 'px';
+    const z = V.close ? 1 : 1 / V.cam.zoom;
+    picture.style.transform = z > 1.01 ? `scale(${z.toFixed(3)})` : 'none';
+  }
+  // 정사각형 그림을 찍은 3D 카메라(시야각 30°)로 심지 위치를 구한다. 확대할 때는 그림과 함께 움직인다.
+  function placeWicks() {
+    const a = d2r(V.cam.az), e = d2r(V.cam.el), f = .5 / Math.tan(d2r(15));
+    const y = .56 * .5 - 1.02, z = 1.07;
+    wicks.forEach((wick, i) => {
+      wick.style.display = V.close ? 'none' : '';
+      const x = (i - 2) * .5, depth = x * Math.sin(a) + z * Math.cos(a);
+      const scale = f / (3.1 * f - depth * Math.cos(e) - y * Math.sin(e));
+      wick.style.left = 50 + 100 * scale * (x * Math.cos(a) - z * Math.sin(a)) + '%';
+      wick.style.top = 50 + 100 * scale * (depth * Math.sin(e) - y * Math.cos(e)) + '%';
+      wick.style.width = 100 * scale * .039 + '%';
+    });
+  }
   function update() {
     const path = srcOf(), src = window.pietaLocalViews?.[path] || path;
     if (img.getAttribute('src') !== src) img.src = src;
-    layout(); note.hidden = V.frontOnly() || V.mode !== 'light';
+    layout(); placeWicks(); note.hidden = V.frontOnly() || V.mode !== 'light';
   }
   img.onerror = () => { if (!failed) { failed = true; if (opts.onFail) opts.onFail(); } };
   V.ready = new Promise(res => { img.onload = () => { failed = false; res(); if (opts.onProgress) opts.onProgress(1); }; });
@@ -843,7 +878,15 @@ function createViewer2D(host, opts) {
   };
   V.zoomBy = f => V.setCam({ zoom: f < 1 ? (V.cam.zoom > .8 ? .62 : .4) : (V.cam.zoom < .5 ? .62 : 1) });
   V.flyTo = (cam, ms, done) => { V.setCam(cam); if (done) done(); };
-  V.setCandles = () => {}; V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
+  V.setCandles = (n, phase = 0) => {
+    // 시작과 엔딩은 영상, 빛의 방은 사진으로 저장하는 원본 그림을 쓴다.
+    wicks.forEach((wick, i) => {
+      const lit = S.phase === 'play' && i < n;
+      if (wick.hidden === lit) wick.hidden = !lit;
+      if (lit) setFlameStyle(wick, i, phase);
+    });
+  };
+  V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
   V.project2 = (nx, ny) => { const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); return { x: (r.left - hr.left + nx * r.width) / hr.width, y: (r.top - hr.top + ny * r.height) / hr.height, front: true }; };
   V.snapshot = () => {
     const c = mk(img.naturalWidth, img.naturalHeight), z = V.close ? 1 : V.cam.zoom;
@@ -1028,7 +1071,7 @@ function quiz(key, done) {
 }
 function solveStage(id) {
   if (S.solved[id]) return; S.solved[id] = true; const st = STAGES.find(s => s.id === id);
-  S.notes.push(id); save(); const n = Object.keys(S.solved).length; if (V) V.setCandles(n); renderTop(); toast(`촛불 ${n}개째가 켜졌다 · ${st.title}`); renderPanel();
+  S.notes.push(id); save(); const n = Object.keys(S.solved).length; renderTop(); toast(`촛불 ${n}개째가 켜졌다 · ${st.title}`); renderPanel();
   const l = $('.learn', panelEl); if (l) { l.setAttribute('tabindex', '-1'); l.focus({ preventScroll: true }); l.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
 }
 function learnBox(st, extra) {
@@ -1426,6 +1469,9 @@ function openSettings() {
     const can3D = webglOK();
     b.append(h('div', { class: 'stack' },
       h('div', { class: 'row' }, h('label', { for: 'q-sel' }, '3D 화질'), sel), info,
+      S.phase === 'play' ? h('label', { class: 'row', style: { minHeight: '44px', cursor: 'pointer' } },
+        h('input', { type: 'checkbox', id: 'puzzle-flames', checked: puzzleFlames, style: { width: '20px', height: '20px', accentColor: 'var(--gold)' },
+          onchange: e => { puzzleFlames = e.target.checked; syncPuzzleCandles(); } }), '퍼즐을 풀 때 촛불 흔들기') : null,
       h('div', { class: 'row' }, !can3D ? h('button', { class: 'btn', type: 'button', disabled: true }, '이 기기는 3D를 쓸 수 없어 2D 화면으로 봅니다') : S.classic ? h('button', { class: 'btn', type: 'button', 'data-act': 'to3d', onclick: () => { S.classic = false; save(); closeSheet(); render(); } }, '3D 화면으로 보기') : h('button', { class: 'btn', type: 'button', 'data-act': 'to2d', onclick: () => { S.classic = true; save(); closeSheet(); render(); } }, '가벼운 2D 화면으로 보기')),
       p_({ class: 'small muted' }, '컴퓨터가 느리면 화질을 낮추거나 2D 화면을 쓰세요. 2D 화면은 같은 조각을 미리 그려 둔 그림으로 보여 주며, 퍼즐과 진행 기록은 그대로입니다.'),
       p_({ class: 'small muted' }, '키보드: 조각 화면을 누른 뒤 화살표 키로 돌리고(Shift와 함께 누르면 빛), +와 -로 당기고 밉니다.'),
@@ -1494,7 +1540,8 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 탈출 후에는 다섯 촛불도 은은하게 일렁입니다. 조각 왼쪽 위의 버튼으로 모든 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
+        h('li', null, '퍼즐을 풀 때마다 촛불이 하나씩 켜져 은은하게 일렁입니다. 설정에서 ‘퍼즐을 풀 때 촛불 흔들기’를 끄면 불꽃이 멈춥니다.'),
+        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 조각 왼쪽 위의 버튼으로 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전과 촛불의 움직임이 꺼진 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
       h('div', null, h('h3', null, '자매 게임'), h('ul', null,
@@ -1507,15 +1554,43 @@ function openTeacher() {
 }
 
 /* ---------- 게임 화면의 틀 ---------- */
+let releaseMotion = null, puzzleFlames = !RM, puzzlePhase = 0;
+function stopMotion() {
+  if (releaseMotion) { releaseMotion(); releaseMotion = null; }
+}
+function syncPuzzleCandles() {
+  stopMotion();
+  const icons = topEl.querySelectorAll('.candles .lit');
+  function draw() {
+    V.setCandles(icons.length, puzzlePhase);
+    icons.forEach((el, i) => setFlameStyle(el, i, puzzlePhase));
+  }
+  draw();
+  if (!icons.length || !puzzleFlames) return;
+  // 퍼즐의 시점과 주 조명은 그대로 두고, 불꽃만 초당 30회 이내로 갱신한다.
+  let last = 0, raf;
+  function tick(now) {
+    raf = requestAnimationFrame(tick);
+    if (document.hidden || !V.loaded || !$('#overlay').hidden) { last = 0; return; }
+    if (!last) last = now;
+    if (now - last < 1000 / 30 - 1) return;
+    puzzlePhase = (puzzlePhase + Math.min(now - last, 80) * TAU / 32000) % TAU;
+    last = now;
+    draw();
+  }
+  raf = requestAnimationFrame(tick);
+  releaseMotion = () => cancelAnimationFrame(raf);
+}
 function renderTop() {
   if (!topEl) return; topEl.innerHTML = ''; const n = Object.keys(S.solved).length;
   topEl.append(h('span', { class: 'brand' }, '피에타의 빛'), h('span', { class: 'clock', id: 'clock', 'aria-label': '걸린 시간' }, fmt(S.endTime != null ? S.endTime : S.elapsed)),
     h('ul', { class: 'candles', role: 'img', 'aria-label': `촛불 ${n} / 5` }, STAGES.map((s, i) => h('li', { class: i < n ? 'lit' : '' }))), h('span', { class: 'sp' }),
     inLightRoom ? h('button', { class: 'hbtn', type: 'button', 'data-act': 'leave', onclick: () => { inLightRoom = false; render(); } }, '나가기') : h('button', { class: 'hbtn', type: 'button', 'data-act': 'hint', onclick: openHints }, '힌트'),
     h('button', { class: 'hbtn', type: 'button', 'data-act': 'note', onclick: () => openNotebook() }, '수첩'), h('button', { class: 'hbtn', type: 'button', 'data-act': 'set', 'aria-label': '설정', onclick: openSettings }, '설정'));
+  if (!inLightRoom) syncPuzzleCandles();
 }
 function mountViewer(parent, withOv) {
-  if (releaseOrbit) { releaseOrbit(); releaseOrbit = null; }
+  stopMotion();
   ensureViewer(); parent.append(vhost);
   if (ovEl) ovEl.remove(); ovEl = null;
   if (withOv) { ovEl = h('svg', { class: 'ov', 'aria-hidden': 'false' }); vhost.append(ovEl); }
@@ -1530,7 +1605,7 @@ function gameFrame(panelFill, o) {
   V.onChange = k => { ctlEl._upd(); if (stageLive) stageLive(k); }; V.onTap = (x, y) => { if (stageTap) stageTap(x, y); }; V.setLamp(true);
   renderTop(); panelFill();
 }
-function renderGame() { gameFrame(() => { V.setCandles(Object.keys(S.solved).length); renderPanel(); }); }
+function renderGame() { gameFrame(renderPanel); }
 
 /* ---------- 빛의 방 ---------- */
 const PRESETS = [['스치는 빛', { az: 82, el: 18 }], ['부드러운 빛', { az: 20, el: 30 }], ['내리는 빛', { az: 10, el: 72 }], ['왼쪽 창의 빛', { az: -55, el: 42 }]];
@@ -1868,14 +1943,14 @@ function renderEnding() {
       p_('친구의 글을 읽고, 친구가 발견한 특징을 더 잘 보여 줄 빛이나 자리를 한 문장으로 권해 주세요.')),
     h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '화면 속 조각에 대하여'), creditBlock()),
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => openNotebook('notes') }, '수첩 보기'), h('button', { class: 'btn', type: 'button', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정'), resetButton())));
-  releaseOrbit = animateOrbit(pic, V, ENDING_SCENE);
+  releaseMotion = animateOrbit(pic, V, ENDING_SCENE);
   refreshRecord(); renderPhotoChoice();
 }
 
 /* ---------- 시작과 탈출 기록 화면의 조각 감상 ---------- */
 const TITLE_SCENE = { candles: 0, elevation: 4, zoom: 1, az: 45, el: 40, film: 'assets/title-orbit.webm' };
 const ENDING_SCENE = { candles: 5, elevation: 2, zoom: 1.04, az: -40, el: 38, film: 'assets/ending-orbit.webm', poster: 'assets/ending-still.jpg' };
-let releaseOrbit = null, orbitEnabled = !RM;
+let orbitEnabled = !RM;
 // 정면을 지날 때 빛을 조금 높여 얼굴과 옷주름의 그늘을 살린다.
 function orbitLight(scene, phase) {
   const s = Math.sin(phase);
@@ -2001,7 +2076,7 @@ function renderTitle() {
         h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', 'data-act': 'teacher', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정')),
         h('div', { class: 'tiny' }, V.is3D ? '조각을 끌어 돌려 보세요. ' : '2D 화면으로 진행합니다. ', '이름과 진행 기록은 이 브라우저에만 저장됩니다.')),
       p_({ class: 'small muted' }, '화면의 조각은 원작의 스캔이 아니라 오늘날의 작가가 새로 빚은 3D 재현작으로, 세부가 원작과 다릅니다. 3D 모형: “', h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener' }, CREDIT.title), '” · ', CREDIT.author, ' · ', CREDIT.license, ', 면 수와 질감을 줄이고 재질을 고쳐 사용. three.js (MIT).'))));
-  releaseOrbit = animateOrbit(hero, V, TITLE_SCENE);
+  releaseMotion = animateOrbit(hero, V, TITLE_SCENE);
 }
 
 function render() {
