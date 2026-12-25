@@ -123,8 +123,8 @@ a{color:var(--gold)}
 .vhost .v2note{position:absolute;left:8px;top:8px;font-size:.78rem;color:var(--muted);background:rgba(7,6,5,.7);padding:3px 8px;border-radius:6px}
 /* 왼쪽 높은 창에서 들어온 빛이 공기 중에 흩어지는 모습. 밝은 대리석에는 빛줄기가 거의 겹치지 않는다. */
 .daybreak{isolation:isolate}
-.daybreak::after,.dawn-dust,.title-dust{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
-.dawn-dust,.title-dust{width:100%;height:100%}
+.daybreak::after,.dawn-dust,.title-dust,.room-dust{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.dawn-dust,.title-dust,.room-dust{width:100%;height:100%}
 .daybreak::after,.dawn-dust{
   opacity:var(--dawn);
   mask-image:radial-gradient(ellipse farthest-corner at 0 0,#000 calc(20% * var(--dawn)),transparent calc(46% + 58% * var(--dawn)));
@@ -849,6 +849,15 @@ function createViewer3D(host, opts) {
   V.setBlock = b => { blockG.visible = !!b; if (b) { blockG.scale.set(b.w, b.h, b.d); blockG.position.set(0, PL + b.h / 2, 0); } dirty = true; };
   V.setLamp = on => { lamp.visible = on; dirty = true; };
   V.project = (x, y, z) => { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2, y: (1 - v3.y) / 2, front: v3.z < 1 }; };
+  // 등 자체가 카메라 뒤로 넘어가도 조각에서 등으로 향하는 방향은 구할 수 있다.
+  V.projectBeam = () => {
+    v3.copy(TARGET).applyMatrix4(camera.matrixWorldInverse);
+    v3b.subVectors(key.position, TARGET).transformDirection(camera.matrixWorldInverse);
+    // 화면을 옮겨 조각이 중앙에서 벗어난 경우에는 원근 투영에 따른 기울기도 반영한다.
+    const right = v3b.x - v3.x * v3b.z / v3.z, up = v3b.y - v3.y * v3b.z / v3.z;
+    v3.applyMatrix4(camera.projectionMatrix);
+    return { x: (1 + v3.x) / 2, y: (1 - v3.y) / 2, right, up };
+  };
   V.flyTo = (cam, ms, done) => {
     const c0 = Object.assign({}, V.cam), c1 = Object.assign({}, c0, cam); if (RM || !ms) { V.setCam(c1); if (done) done(); return; }
     const t0 = performance.now(); V.setCam({}, true); fly = () => { const k = Math.min(1, (performance.now() - t0) / ms), e = k * k * (3 - 2 * k); const o = {}; for (const kk in c1) o[kk] = c0[kk] + (c1[kk] - c0[kk]) * e; V.setCam(o, k < 1, true); if (k >= 1) { fly = null; if (V.onChange) V.onChange('cam'); if (done) done(); } };
@@ -932,7 +941,7 @@ function createViewer3D(host, opts) {
   V.snapshot = (w, hh) => {   // 지금 장면을 그림으로
     const pr = renderer.getPixelRatio(), lv = lamp.visible; lamp.visible = false;
     if (w) { renderer.setPixelRatio(1); renderer.setSize(w, hh, false); camera.aspect = w / hh; camera.updateProjectionMatrix(); applyCam(); }
-    renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); const url = cv.toDataURL('image/png');
+    renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); const url = sceneImage(cv);
     lamp.visible = lv; if (w) { renderer.setPixelRatio(pr); resize(); } dirty = true; return url;
   };
   V.canvas = cv; V._ = { scene, camera, renderer, room, statue, key, lamp, hemi, bounce, TARGET, candleLight };
@@ -1043,15 +1052,7 @@ function createViewer2D(host, opts) {
   };
   V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
   V.project2 = (nx, ny) => { const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); return { x: (r.left - hr.left + nx * r.width) / hr.width, y: (r.top - hr.top + ny * r.height) / hr.height, front: true }; };
-  V.snapshot = () => {
-    const c = mk(img.naturalWidth, img.naturalHeight), z = V.close ? 1 : V.cam.zoom;
-    // 화면의 확대 중심(55%, 30%)에 맞춰 사진에도 같은 부분을 담는다.
-    const ctx = c.getContext('2d');
-    const draw = layer => ctx.drawImage(layer, .55 * c.width * (1 - z), .30 * c.height * (1 - z), c.width * z, c.height * z, 0, 0, c.width, c.height);
-    draw(img);
-    if (!flames.hidden) draw(flames);
-    return c.toDataURL('image/png');
-  };
+  V.snapshot = () => sceneImage(img, flames.hidden ? null : flames, V.close ? 1 : V.cam.zoom);
   /* 끌기: 일정 거리마다 한 칸 */
   let down = null, accx = 0, accy = 0, moved = 0;
   const onDown = e => { box.setPointerCapture && box.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY }; accx = accy = moved = 0; };
@@ -1064,7 +1065,7 @@ function createViewer2D(host, opts) {
     else if (e.key === '+' || e.key === '=') V.zoomBy(.9); else if (e.key === '-' || e.key === '_') V.zoomBy(1.1); else u = false; if (u) e.preventDefault(); };
   box.addEventListener('pointerdown', onDown); box.addEventListener('pointermove', onMove); box.addEventListener('pointerup', onUp); box.addEventListener('pointercancel', onUp); box.addEventListener('keydown', onKey);
   const ro = window.ResizeObserver ? new ResizeObserver(layout) : null; if (ro) ro.observe(host);
-  V.canvas = box; V.refresh = update;
+  V.canvas = box; V.picture = picture; V.refresh = update;
   V.dispose = () => { V.disposed = true; if (ro) ro.disconnect(); box.remove(); note.remove(); };
   update();
   return V;
@@ -1669,7 +1670,7 @@ function openTeacher() {
       h('div', null, h('h3', null, '수업 흐름 (50분)'), h('ul', null,
         h('li', null, '도입 5분: 교실 불을 끄고 손전등으로 석고상이나 구겨진 종이를 여러 방향에서 비춰 봅니다. “어느 쪽 빛에서 가장 울퉁불퉁해 보이나?”라고 묻습니다. 시작 화면에서 모둠 이름과 모둠원 이름이나 별명을 최대 네 명까지 미리 적을 수 있습니다.'),
         h('li', null, '게임 20~25분 동안 조작하는 학생과 단서를 말하는 학생이 역할을 바꿉니다. 1·2단계에서 각자 한 줄씩 장면을 고르고 서로의 근거를 들어 봅니다. 같은 장면을 골라도 됩니다. 선택은 채점하지 않으며 건너뛸 수 있습니다.'),
-        h('li', null, '빛의 방에서는 5~10분 동안 앞서 고른 장면을 다시 보고, 함께 남길 한 장을 정합니다. 고른 이유를 한 문장으로 쓰고 ‘이 장면을 모둠 기록에 담기’를 누릅니다. 여러 장을 찍었다면 아래 사진 중 하나를 골라도 됩니다.'),
+        h('li', null, '빛의 방에서는 5~10분 동안 앞서 고른 장면을 다시 봅니다. 한 친구가 등을 옮기면 다른 친구는 빛줄기 속 먼지가 보이는 자리와 조각의 그늘이 어떻게 달라지는지 짚어 봅니다. 함께 남길 한 장을 정하고 고른 이유를 한 문장으로 쓴 뒤 ‘이 장면을 모둠 기록에 담기’를 누릅니다. 여러 장을 찍었다면 아래 사진 중 하나를 골라도 됩니다.'),
         h('li', null, '정리 10분 동안 ‘탈출 기록’에서 각자 대화 전후의 생각을 정리하고, 모둠끼리 사진과 글을 견주어 봅니다. ‘내가 놓는 빛’으로 학교나 동네의 조형물 감상까지 이어 갑니다.'))),
       h('details', null, h('summary', null, '단계별 퍼즐과 정답 펼치기 (학생 열람 주의)'),
         h('div', { class: 'scroll', style: { marginTop: '10px' } }, h('table', null, h('thead', null, h('tr', null, ['단계', '퍼즐', '핵심 개념', '정답'].map(x => h('th', null, x)))), h('tbody', null, rows.map(r => h('tr', null, r.map(x => h('td', null, x))))))),
@@ -1728,8 +1729,8 @@ function dawnDustLight(x, y, w, h) {
   }
   return light * clamp((.76 - Math.hypot(x, y)) * 3, 0, 1);
 }
-function createDust(frame, paintBeam) {
-  const canvas = h('canvas', { class: paintBeam ? 'title-dust' : 'dawn-dust', 'aria-hidden': 'true' });
+function createDust(frame, scene, paintBeam) {
+  const canvas = h('canvas', { class: scene + '-dust', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d'), dot = mk(32, 32), ink = dot.getContext('2d');
   const glow = ink.createRadialGradient(16, 16, 0, 16, 16, 16);
   glow.addColorStop(0, '#fffef1'); glow.addColorStop(.2, '#fff4cecc');
@@ -1737,9 +1738,10 @@ function createDust(frame, paintBeam) {
   ink.fillStyle = glow; ink.fillRect(0, 0, 32, 32);
   frame.append(canvas);
   // 빛과 별개로 입자들이 떠다닌다. 빛이 움직일 때는 비치는 입자만 달라진다.
-  const random = rng(1499);
-  const motes = Array.from({ length: 320 }, () => ({
-    x: random() * (paintBeam ? 1 : .76), y: random() * .72, a: random() * TAU, b: random() * TAU,
+  // 빛의 방에서는 아래쪽까지 비출 수 있어 같은 밀도로 화면 전체에 입자를 둔다.
+  const random = rng(1499), room = scene === 'room', density = room ? 1 / .72 : 1;
+  const motes = Array.from({ length: Math.ceil(320 * density) }, () => ({
+    x: random() * (paintBeam ? 1 : .76), y: random() * (room ? 1 : .72), a: random() * TAU, b: random() * TAU,
     depth: random(), speed: .45 + .65 * random(), light: .4 + .55 * random()
   }));
   let elapsed = 0;
@@ -1756,7 +1758,7 @@ function createDust(frame, paintBeam) {
     ctx.clearRect(0, 0, w, h);
     ctx.globalAlpha = 1;
     const lightAt = paintBeam ? paintBeam(ctx, w, h) : dawnDustLight;
-    const count = Math.min(motes.length, 100 + w * h / 3200);
+    const count = Math.min(motes.length, (100 + w * h / 3200) * density);
     for (let i = 0; i < count; i++) {
       const m = motes[i], t = dustTime * m.speed;
       const x = m.x + .031 * Math.sin(.37 * t + m.a) + .009 * Math.sin(.94 * t + m.b);
@@ -1768,7 +1770,7 @@ function createDust(frame, paintBeam) {
       ctx.drawImage(dot, x * w - size / 2, y * h - size / 2, size, size);
     }
   }
-  return { draw, remove: () => canvas.remove() };
+  return { canvas, draw, remove: () => canvas.remove() };
 }
 function paintDawn(view, frame, progress) {
   const level = progress * progress * (3 - 2 * progress);
@@ -1783,7 +1785,7 @@ function advanceDawn(view, frame, ms) {
     paintDawn(view, frame, dawnProgress);
   }
   if (!RM && sceneFlames) {
-    if (!dust) dust = createDust(frame);
+    if (!dust) dust = createDust(frame, 'dawn');
     dust.draw(ms);
   }
 }
@@ -1825,7 +1827,9 @@ function syncCandles(ignite = false) {
   }
   draw();
   if (!icons.length || !sceneFlames) return;
-  // 학생이 고른 시점과 주 조명은 그대로 두고, 불꽃만 초당 약 30회 갱신한다.
+  // 2D에서는 그림과 함께 먼지도 확대된다. 학생이 정한 조명과 시점은 움직이지 않는다.
+  if (inLightRoom && !RM) dust = createDust(V.picture || vhost, 'room', (ctx, w, h) =>
+    paintBeam(ctx, w, h, beamDirection(V), .9 * Math.sqrt(V.light.power)));
   let last = 0, raf;
   function tick(now) {
     raf = requestAnimationFrame(tick);
@@ -1834,6 +1838,7 @@ function syncCandles(ignite = false) {
     if (now - last < 1000 / 30 - 1) return;
     const dt = Math.min(now - last, 80);
     if (final && ignition === 1) advanceDawn(V, vhost, dt);
+    if (inLightRoom) dust?.draw(dt);
     ignition = Math.min(1, ignition + dt / 1200);
     candlePhase = (candlePhase + dt * TAU / 32000) % TAU;
     last = now;
@@ -1943,6 +1948,25 @@ function renderPhotoChoice() {
 function enterLightRoom() {
   inLightRoom = true; render(); window.scrollTo(0, 0);
 }
+// 2D의 옆모습은 오른쪽 위에 등을 둔 그림이다. 빛줄기와 사진 설명에 같은 값을 쓴다.
+function roomLight(view) {
+  return view.is3D || view.frontOnly() ? view.light : { az: 45, el: 40, power: 1 };
+}
+function sceneImage(base, flames, zoom = 1) {
+  const beam = inLightRoom && dust?.canvas;
+  if (!beam && !flames && base.toDataURL) return base.toDataURL('image/png');
+  const photo = mk(base.naturalWidth || base.width, base.naturalHeight || base.height);
+  const ctx = photo.getContext('2d');
+  // 각 층의 해상도가 달라도 화면의 확대 중심(55%, 30%)과 같은 영역을 담는다.
+  function draw(layer) {
+    const w = layer.naturalWidth || layer.width, h = layer.naturalHeight || layer.height;
+    ctx.drawImage(layer, .55 * w * (1 - zoom), .30 * h * (1 - zoom), w * zoom, h * zoom, 0, 0, photo.width, photo.height);
+  }
+  draw(base);
+  if (flames) draw(flames);
+  if (beam) { ctx.globalCompositeOperation = 'screen'; draw(beam); }
+  return photo.toDataURL('image/png');
+}
 function recallScenes() {
   const rows = [];
   for (const key of ['light', 'around']) {
@@ -1958,7 +1982,7 @@ function takePhoto(forGroup) {
   const picture = !V.is3D && V.canvas.querySelector('img');
   if (!V.loaded || (picture && (!picture.complete || !picture.naturalWidth))) return toast('장면이 나타나면 다시 찍어 주세요.');
   const caption = S.caption.trim().replace(/\s+/g, ' '), session = S;
-  const light = !V.is3D && !V.frontOnly() ? { az: 45, el: 40 } : { ...V.light };
+  const light = { ...roomLight(V) };
   const cam = { az: V.cam.az, el: V.cam.el }, im = new Image();
   im.onerror = () => toast('사진을 만들지 못했습니다. 장면을 확인하고 다시 찍어 주세요.');
   im.onload = () => {
@@ -1996,7 +2020,7 @@ function takePhoto(forGroup) {
     x.fillText('3D 모형: Sujesh Nair, CC BY 4.0 (고쳐 씀) · 원작: 미켈란젤로', compact ? padding : w - padding, footer + bar * (compact ? .95 : .5), compact ? w - padding * 2 : w * .38);
     const a = h('a', { href: c.toDataURL('image/jpeg', .9), download: `pieta-light-${id}.jpg` }); document.body.append(a); a.click(); a.remove();
   };
-  try { im.src = V.snapshot(); } catch { toast('사진을 저장할 수 없습니다. 웹에서 게임을 열거나 화면을 캡처해 주세요.'); }
+  try { dust?.draw(0); im.src = V.snapshot(); } catch { toast('사진을 저장할 수 없습니다. 웹에서 게임을 열거나 화면을 캡처해 주세요.'); }
 }
 function renderLightRoom() {
   gameFrame(() => {
@@ -2222,25 +2246,27 @@ function orbitCam(phase, center, elevation) {
   const a = Math.sin(phase);
   return { az: center + 16 * a, el: elevation + 1.5 * a * a };
 }
-function paintTitleBeam(ctx, w, h, view, film) {
-  let { cam, light } = view;
+function beamDirection(view, film) {
+  if (view.is3D) return view.projectBeam();
+  let cam = view.cam, light = roomLight(view);
   // 2D 영상은 같은 32초 궤도로 촬영했다. 일시 정지와 반복 재생도 영상의 시각에 맞춘다.
   if (film && (film.hasAttribute('poster') || film.classList.contains('playing'))) {
     const phase = film.currentTime * TAU / 32;
     cam = orbitCam(phase, 0, TITLE_SCENE.elevation);
     light = orbitLight(TITLE_SCENE, phase);
   }
-  // 조각에서 광원으로 향하는 방향을 카메라의 가로·세로 축에 투영한다.
-  const target = view.is3D ? view.project(0, PL + 1.02, 0) : { x: .5, y: .5 };
-  const cx = target.x * w, cy = target.y * h, az = d2r(light.az - cam.az), el = d2r(cam.el);
-  const right = Math.sin(az), up = Math.tan(d2r(light.el)) * Math.cos(el) - Math.cos(az) * Math.sin(el);
-  const angle = Math.atan2(right, up), strength = Math.min(1, Math.hypot(right, up) * 3);
+  const az = d2r(light.az - cam.az), el = d2r(cam.el);
+  return { x: .5, y: .5, right: Math.sin(az), up: Math.tan(d2r(light.el)) * Math.cos(el) - Math.cos(az) * Math.sin(el) };
+}
+function paintBeam(ctx, w, h, { x, y, right, up }, gain = 1) {
+  const cx = x * w, cy = y * h;
+  const angle = Math.atan2(right, up), strength = gain * Math.min(1, Math.hypot(right, up) * 3);
   const radius = Math.min(w, h) * .27, length = Math.max(w, h) * .88;
   ctx.save();
   ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(radius, length);
   const haze = ctx.createRadialGradient(0, -1, 0, 0, -1, 1);
   haze.addColorStop(0, '#ffe6b52a'); haze.addColorStop(.55, '#ffdea512'); haze.addColorStop(1, '#ffdc9e00');
-  ctx.fillStyle = haze; ctx.globalAlpha = strength;
+  ctx.fillStyle = haze; ctx.globalAlpha = Math.min(1, strength);
   ctx.fillRect(-1, -2, 2, 2);
   ctx.scale(.34, 1); ctx.globalAlpha = strength * .32;
   ctx.fillRect(-1, -2, 2, 2);
@@ -2286,7 +2312,7 @@ function animateOrbit(hero, view, scene) {
     film.onerror = () => { film.classList.remove('playing'); button.hidden = true; };
     hero.append(film);
   }
-  if (!ending && !RM) dust = createDust(hero, (ctx, w, h) => paintTitleBeam(ctx, w, h, view, film));
+  if (!ending && !RM) dust = createDust(hero, 'title', (ctx, w, h) => paintBeam(ctx, w, h, beamDirection(view, film)));
   button.onclick = () => { orbitEnabled = !orbitEnabled; resumeAt = 0; updateButton(); };
   updateButton(); hero.append(button);
   const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
