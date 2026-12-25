@@ -104,8 +104,8 @@ a{color:var(--gold)}
 .clock{font-family:var(--f-mono);font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .candles{display:flex;gap:6px;align-items:flex-end;margin:0;padding:9px 0 0;list-style:none}
 .candles li{width:10px;height:22px;border-radius:2px 2px 1px 1px;background:#4a453d;position:relative}
-.candles li.lit{background:#e9dfc8}
-.candles li.lit::before{content:"";position:absolute;left:0;bottom:100%;width:100%;aspect-ratio:1/1.58;background:var(--flame) center/100% 100% no-repeat;transform-origin:50% 96%;transform:translateY(4%) rotate(var(--tilt,0rad)) scaleY(var(--height,1));filter:drop-shadow(0 0 4px rgba(255,169,55,var(--glow,.7))) drop-shadow(0 0 3px #ffb53e88)}
+.candles li.lit{background:#e9dfc8;background:color-mix(in srgb,#4a453d,#e9dfc8 var(--wax,100%))}
+.candles li.lit::before{content:"";position:absolute;left:0;bottom:100%;width:100%;aspect-ratio:1/1.58;background:var(--flame) center/100% 100% no-repeat;transform-origin:50% 96%;transform:translateY(4%) rotate(var(--tilt,0rad)) scale(var(--width,1),var(--height,1));opacity:var(--opacity,1);filter:drop-shadow(0 0 4px rgba(255,169,55,var(--glow,.7))) drop-shadow(0 0 3px #ffb53e88)}
 .topbar .sp{flex:1}
 .hbtn{min-height:44px;min-width:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:transparent;font-size:14.5px;white-space:nowrap}
 .hbtn:hover{border-color:var(--gold)}
@@ -542,22 +542,32 @@ function flameCanvas() {
 }
 const flameArt = flameCanvas(), glowArt = glowCanvas();
 document.documentElement.style.setProperty('--flame', 'url(' + flameArt.toDataURL() + ')');
-// 모든 화면에서 심지를 고정하고 불꽃마다 다른 속도로 움직인다. 한 주기는 엔딩 영상과 같은 32초다.
-function flameMotion(i, phase) {
+const FLAME_WIDTH = .078, FLAME_HEIGHT = .155;
+// 새 불꽃은 심지에 맺힌 작은 불씨에서 자라며, 밝아질수록 주변 빛과 흔들림도 커진다.
+function flameMotion(i, phase, progress) {
+  const heat = progress * progress * (3 - 2 * progress);
   const breeze = Math.sin(5 * phase - .7 * i);
   const sway = Math.sin((13 + i) * phase + 2.4 * i + .85 * breeze);
   const ripple = Math.sin((31 + 3 * i) * phase + 4.7 * i);
   const flutter = Math.sin((73 + 5 * i) * phase + 1.6 * i);
-  const tilt = (.78 + .22 * breeze) * (.19 * sway + .09 * ripple + .04 * flutter);
-  const lift = .10 * Math.cos((23 + 2 * i) * phase + 3.8 * i) + .05 * ripple + .035 * flutter;
-  return { tilt, lift, glow: .65 + 1.3 * lift, halo: .34 * (1 + .55 * lift),
-    width: .078 * (1 - .45 * lift), height: .155 * (1 + lift) };
+  const tilt = heat * (.78 + .22 * breeze) * (.19 * sway + .09 * ripple + .04 * flutter);
+  const lift = heat * (.10 * Math.cos((23 + 2 * i) * phase + 3.8 * i) + .05 * ripple + .035 * flutter);
+  return { tilt, lift, heat, opacity: .74 + .26 * heat,
+    glow: (.65 + 1.3 * lift) * (.2 + .8 * heat), halo: .34 * (1 + .55 * lift) * (.32 + .68 * heat),
+    width: FLAME_WIDTH * (1 - .45 * lift) * (.46 + .54 * heat),
+    height: FLAME_HEIGHT * (1 + lift) * (.25 + .75 * heat) };
 }
-function setFlameStyle(el, i, phase) {
-  const { tilt, lift, glow } = flameMotion(i, phase);
+// 3D, 2D, 진행 표시가 같은 불꽃을 쓴다. 이미 켜진 촛불은 32초 주기의 움직임을 이어 간다.
+function candleFrame(n, phase = 0, ignition = 1) {
+  return Array.from({ length: n }, (_, i) => flameMotion(i, phase, i === n - 1 ? ignition : 1));
+}
+function setFlameStyle(el, { tilt, width, height, glow, opacity, heat }) {
   el.style.setProperty('--tilt', -tilt + 'rad');
-  el.style.setProperty('--height', 1 + lift);
+  el.style.setProperty('--width', width / FLAME_WIDTH);
+  el.style.setProperty('--height', height / FLAME_HEIGHT);
   el.style.setProperty('--glow', glow);
+  el.style.setProperty('--opacity', opacity);
+  el.style.setProperty('--wax', heat * 100 + '%');
 }
 
 /* 꺼진 심지에서 잠깐 피어오르는 연기. 3D와 2D 모두 같은 위치와 궤적을 쓴다. */
@@ -788,20 +798,24 @@ function createViewer3D(host, opts) {
   }
   V.setCam = (o, quiet, fromFly) => { if (!fromFly) fly = null; Object.assign(V.cam, o); applyCam(); if (!quiet && V.onChange) V.onChange('cam'); };
   V.setLight = (o, quiet) => { Object.assign(V.light, o); applyLight(); if (!quiet && V.onChange) V.onChange('light'); };
-  V.setCandles = (n, phase = 0) => {
-    let light = n ? .12 : 0;
+  V.setCandles = (n, phase, ignition) => {
+    const lit = candleFrame(n, phase, ignition);
+    let light = n ? .12 * lit[0].heat : 0;
     candles.forEach(({ wick, glow, flame }, i) => {
       wick.visible = i < n;
       if (!wick.visible) return;
-      const motion = flameMotion(i, phase), { tilt, lift } = motion;
+      const { tilt, lift, heat, opacity, width, height, halo, glow: brightness } = lit[i];
       flame.material.rotation = tilt;
-      flame.scale.set(motion.width, motion.height, 1);
+      flame.material.opacity = opacity;
+      flame.material.color.setRGB(1, .36 + .64 * heat, .05 + .95 * heat);
+      flame.scale.set(width, height, 1);
       glow.material.rotation = tilt;
-      glow.scale.setScalar(motion.halo);
-      glow.material.opacity = motion.glow;
-      light += .05 * (1 + lift);
+      glow.scale.setScalar(halo);
+      glow.material.opacity = brightness;
+      light += .05 * (1 + lift) * heat;
     });
     candleLight.intensity = light; dirty = true;
+    return lit;
   };
   V.setBlock = b => { blockG.visible = !!b; if (b) { blockG.scale.set(b.w, b.h, b.d); blockG.position.set(0, PL + b.h / 2, 0); } dirty = true; };
   V.setLamp = on => { lamp.visible = on; dirty = true; };
@@ -953,24 +967,24 @@ function createViewer2D(host, opts) {
       dispose() { layer.remove(); }
     };
   };
-  let lit = 0, phase = 0;
+  let lit = [];
   function drawFlames() {
     const size = img.naturalWidth;
-    if (!lit || V.close || !size) { flames.hidden = true; return; }
+    if (!lit.length || V.close || !size) { flames.hidden = true; return; }
     if (flames.hidden) flames.hidden = false;
     if (flames.width !== size) flames.width = flames.height = size;
     fire.clearRect(0, 0, size, size);
     const project = candleProjection(size);
-    for (let i = 0; i < lit; i++) {
+    for (let i = 0; i < lit.length; i++) {
       const wick = WICKS[i], p = project(wick.x, wick.y, wick.z);
-      const { tilt, glow, halo, width, height } = flameMotion(i, phase);
+      const { tilt, glow, halo, width, height, opacity } = lit[i];
       fire.save();
       fire.translate(p.x, p.y);
       fire.rotate(-tilt);
       fire.scale(p.scale * .5, p.scale * .5);
       fire.globalAlpha = glow;
       fire.drawImage(glowArt, -halo / 2, -.68 * halo, halo, halo);
-      fire.globalAlpha = 1;
+      fire.globalAlpha = opacity;
       fire.drawImage(flameArt, -width / 2, -.96 * height, width, height);
       fire.restore();
     }
@@ -993,7 +1007,11 @@ function createViewer2D(host, opts) {
   };
   V.zoomBy = f => V.setCam({ zoom: f < 1 ? (V.cam.zoom > .8 ? .62 : .4) : (V.cam.zoom < .5 ? .62 : 1) });
   V.flyTo = (cam, ms, done) => { V.setCam(cam); if (done) done(); };
-  V.setCandles = (n, t = 0) => { lit = n; phase = t; drawFlames(); };
+  V.setCandles = (n, phase, ignition) => {
+    lit = candleFrame(n, phase, ignition);
+    drawFlames();
+    return lit;
+  };
   V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
   V.project2 = (nx, ny) => { const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); return { x: (r.left - hr.left + nx * r.width) / hr.width, y: (r.top - hr.top + ny * r.height) / hr.height, front: true }; };
   V.snapshot = () => {
@@ -1182,7 +1200,8 @@ function quiz(key, done) {
 }
 function solveStage(id) {
   if (S.solved[id]) return; S.solved[id] = true; const st = STAGES.find(s => s.id === id);
-  S.notes.push(id); save(); const n = Object.keys(S.solved).length; renderTop(); toast(`촛불 ${n}개째가 켜졌다 · ${st.title}`); renderPanel();
+  S.notes.push(id); save(); const n = Object.keys(S.solved).length;
+  renderTop({ ignite: true }); toast(`촛불 ${n}개째가 켜졌다 · ${st.title}`); renderPanel();
   const l = $('.learn', panelEl); if (l) { l.setAttribute('tabindex', '-1'); l.focus({ preventScroll: true }); l.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' }); }
 }
 function learnBox(st, extra) {
@@ -1651,7 +1670,7 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '퍼즐을 풀 때마다 촛불이 하나씩 켜지고, 빛의 방에서는 다섯 촛불이 은은하게 일렁입니다. 설정에서 ‘퍼즐과 빛의 방에서 촛불 흔들기’를 끄면 불꽃이 멈춥니다.'),
+        h('li', null, '퍼즐을 풀 때마다 심지에서 작은 불꽃이 피어나 서서히 밝아집니다. 빛의 방에서는 다섯 촛불이 은은하게 일렁입니다. 설정에서 ‘퍼즐과 빛의 방에서 촛불 흔들기’를 끄면 촛불이 바로 켜지고 움직이지 않습니다.'),
         h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 조각 왼쪽 위의 버튼으로 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전과 촛불의 움직임이 꺼진 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
@@ -1689,12 +1708,13 @@ function extinguishCandles(view) {
   raf = requestAnimationFrame(tick);
   releaseMotion = () => { cancelAnimationFrame(raf); smoke.dispose(); };
 }
-function syncCandles() {
+function syncCandles(ignite = false) {
   stopMotion();
   const icons = topEl.querySelectorAll('.candles .lit');
+  let ignition = ignite && sceneFlames && !RM ? 0 : 1;
   function draw() {
-    V.setCandles(icons.length, candlePhase);
-    icons.forEach((el, i) => setFlameStyle(el, i, candlePhase));
+    const lit = V.setCandles(icons.length, candlePhase, ignition);
+    icons.forEach((el, i) => setFlameStyle(el, lit[i]));
   }
   draw();
   if (!icons.length || !sceneFlames) return;
@@ -1705,20 +1725,22 @@ function syncCandles() {
     if (document.hidden || !V.loaded || !$('#overlay').hidden || document.activeElement?.id === 'caption') { last = 0; return; }
     if (!last) last = now;
     if (now - last < 1000 / 30 - 1) return;
-    candlePhase = (candlePhase + Math.min(now - last, 80) * TAU / 32000) % TAU;
+    const dt = Math.min(now - last, 80);
+    ignition = Math.min(1, ignition + dt / 1200);
+    candlePhase = (candlePhase + dt * TAU / 32000) % TAU;
     last = now;
     draw();
   }
   raf = requestAnimationFrame(tick);
   releaseMotion = () => cancelAnimationFrame(raf);
 }
-function renderTop() {
+function renderTop({ ignite = false } = {}) {
   if (!topEl) return; topEl.innerHTML = ''; const n = inLightRoom ? STAGES.length : Object.keys(S.solved).length;
   topEl.append(h('span', { class: 'brand' }, '피에타의 빛'), h('span', { class: 'clock', id: 'clock', 'aria-label': '걸린 시간' }, fmt(S.endTime != null ? S.endTime : S.elapsed)),
     h('ul', { class: 'candles', role: 'img', 'aria-label': `촛불 ${n} / 5` }, STAGES.map((s, i) => h('li', { class: i < n ? 'lit' : '' }))), h('span', { class: 'sp' }),
     inLightRoom ? h('button', { class: 'hbtn', type: 'button', 'data-act': 'leave', onclick: () => { inLightRoom = false; render(); } }, '나가기') : h('button', { class: 'hbtn', type: 'button', 'data-act': 'hint', onclick: openHints }, '힌트'),
     h('button', { class: 'hbtn', type: 'button', 'data-act': 'note', onclick: () => openNotebook() }, '수첩'), h('button', { class: 'hbtn', type: 'button', 'data-act': 'set', 'aria-label': '설정', onclick: openSettings }, '설정'));
-  syncCandles();
+  syncCandles(ignite);
 }
 function mountViewer(parent, withOv) {
   stopMotion();
