@@ -53,7 +53,7 @@ a{color:var(--gold)}
 
 /* ---------- 시작 화면 ---------- */
 .title{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
-.title .hero{position:relative;min-height:340px;background:#070605}
+.title .hero{position:relative;min-height:340px;background:#070605;isolation:isolate}
 .title .hero .vhost,.ending .pic .vhost{position:absolute;inset:0;height:100%;min-height:0}
 .title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 75%,rgba(13,12,11,.14) 92%,var(--ground) 100%);pointer-events:none}
 .orbit-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .35s}
@@ -123,11 +123,12 @@ a{color:var(--gold)}
 .vhost .v2note{position:absolute;left:8px;top:8px;font-size:.78rem;color:var(--muted);background:rgba(7,6,5,.7);padding:3px 8px;border-radius:6px}
 /* 왼쪽 높은 창에서 들어온 빛이 공기 중에 흩어지는 모습. 밝은 대리석에는 빛줄기가 거의 겹치지 않는다. */
 .daybreak{isolation:isolate}
+.daybreak::after,.dawn-dust,.title-dust{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen}
+.dawn-dust,.title-dust{width:100%;height:100%}
 .daybreak::after,.dawn-dust{
-  position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--dawn);
+  opacity:var(--dawn);
   mask-image:radial-gradient(ellipse farthest-corner at 0 0,#000 calc(20% * var(--dawn)),transparent calc(46% + 58% * var(--dawn)));
 }
-.dawn-dust{width:100%;height:100%}
 .daybreak::after{
   content:"";
   background:
@@ -1699,7 +1700,7 @@ function openTeacher() {
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
         h('li', null, '퍼즐을 풀 때마다 심지에서 작은 불꽃이 피어납니다. 다섯 번째 촛불이 켜지면 경당에 새벽빛이 퍼지고 빛줄기 속에 작은 먼지가 떠다닙니다. 설정에서 ‘퍼즐과 빛의 방에서 촛불 흔들기’를 끄면 촛불과 새벽빛이 바로 밝아지고, 불꽃이 멈추며 먼지 효과가 사라집니다.'),
-        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 조각 왼쪽 위의 버튼으로 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전과 촛불의 움직임이 꺼진 상태로 시작합니다.'),
+        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀌고 빛줄기 속에 작은 먼지가 떠다닙니다. 조각 왼쪽 위의 버튼으로 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전과 촛불의 움직임이 꺼진 상태로 시작하고 먼지는 나타나지 않습니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
       h('div', null, h('h3', null, '자매 게임'), h('ul', null,
@@ -1718,24 +1719,33 @@ let dawnProgress = 1;
 // 창의 위치와 빛줄기 각도는 .daybreak::after의 원뿔형 그라데이션과 맞춘다.
 const SUNBEAMS = [[16, 3, .42], [24.5, 3, 1], [34, 5, 1], [41, 2, .85], [47, 5, .52]];
 let dust = null, dustTime = 0;
-function createDawnDust(frame) {
-  const canvas = h('canvas', { class: 'dawn-dust', 'aria-hidden': 'true' });
+function dawnDustLight(x, y, w, h) {
+  const angle = Math.atan2((y + .24) * h, (x + .23) * w) * 180 / Math.PI;
+  let light = 0;
+  for (const [center, half, strength] of SUNBEAMS) {
+    const d = Math.abs(angle - center) / half;
+    if (d < 1) light = Math.max(light, strength * (1 - d * d) ** 2);
+  }
+  return light * clamp((.76 - Math.hypot(x, y)) * 3, 0, 1);
+}
+function createDust(frame, paintBeam) {
+  const canvas = h('canvas', { class: paintBeam ? 'title-dust' : 'dawn-dust', 'aria-hidden': 'true' });
   const ctx = canvas.getContext('2d'), dot = mk(32, 32), ink = dot.getContext('2d');
   const glow = ink.createRadialGradient(16, 16, 0, 16, 16, 16);
   glow.addColorStop(0, '#fffef1'); glow.addColorStop(.2, '#fff4cecc');
   glow.addColorStop(.44, '#ffdb972e'); glow.addColorStop(1, '#ffcf8500');
   ink.fillStyle = glow; ink.fillRect(0, 0, 32, 32);
   frame.append(canvas);
-  // 두 화면에서 같은 입자들이 서로 다른 깊이와 속도로 공기를 따라 흐른다.
+  // 빛과 별개로 입자들이 떠다닌다. 빛이 움직일 때는 비치는 입자만 달라진다.
   const random = rng(1499);
   const motes = Array.from({ length: 320 }, () => ({
-    x: random() * .76, y: random() * .72, a: random() * TAU, b: random() * TAU,
+    x: random() * (paintBeam ? 1 : .76), y: random() * .72, a: random() * TAU, b: random() * TAU,
     depth: random(), speed: .45 + .65 * random(), light: .4 + .55 * random()
   }));
   let elapsed = 0;
   function draw(ms) {
     elapsed += ms;
-    if (elapsed < 1000 / 30 - 1) return;
+    if (ms && elapsed < 1000 / 30 - 1) return;
     dustTime += elapsed / 1000; elapsed = 0;
     const w = frame.clientWidth, h = frame.clientHeight;
     if (!w || !h) return;
@@ -1744,21 +1754,17 @@ function createDawnDust(frame) {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = 1;
+    const lightAt = paintBeam ? paintBeam(ctx, w, h) : dawnDustLight;
     const count = Math.min(motes.length, 100 + w * h / 3200);
     for (let i = 0; i < count; i++) {
       const m = motes[i], t = dustTime * m.speed;
       const x = m.x + .031 * Math.sin(.37 * t + m.a) + .009 * Math.sin(.94 * t + m.b);
       const y = m.y + .046 * Math.cos(.29 * t + m.b) + .012 * Math.sin(.69 * t + m.a);
-      const angle = Math.atan2((y + .24) * h, (x + .23) * w) * 180 / Math.PI;
-      let light = 0;
-      for (const [center, half, strength] of SUNBEAMS) {
-        const d = Math.abs(angle - center) / half;
-        if (d < 1) light = Math.max(light, strength * (1 - d * d) ** 2);
-      }
-      const fade = clamp((.76 - Math.hypot(x, y)) * 3, 0, 1);
-      if (!light || !fade) continue;
+      const light = lightAt(x, y, w, h);
+      if (!light) continue;
       const size = (3.8 + 5.6 * m.depth ** 2) * Math.min(1, .62 + h / 1750);
-      ctx.globalAlpha = light * fade * m.light * (.78 + .22 * Math.sin(t + m.b));
+      ctx.globalAlpha = light * m.light * (.78 + .22 * Math.sin(t + m.b));
       ctx.drawImage(dot, x * w - size / 2, y * h - size / 2, size, size);
     }
   }
@@ -1777,7 +1783,7 @@ function advanceDawn(view, frame, ms) {
     paintDawn(view, frame, dawnProgress);
   }
   if (!RM && sceneFlames) {
-    if (!dust) dust = createDawnDust(frame);
+    if (!dust) dust = createDust(frame);
     dust.draw(ms);
   }
 }
@@ -2212,6 +2218,42 @@ function orbitLight(scene, phase) {
   const s = Math.sin(phase);
   return { az: scene.az * Math.cos(phase) - Math.sign(scene.az) * 12 * s, el: scene.el + 8 * s * s + 3 * s, power: .68 };
 }
+function orbitCam(phase, center, elevation) {
+  const a = Math.sin(phase);
+  return { az: center + 16 * a, el: elevation + 1.5 * a * a };
+}
+function paintTitleBeam(ctx, w, h, view, film) {
+  let { cam, light } = view;
+  // 2D 영상은 같은 32초 궤도로 촬영했다. 일시 정지와 반복 재생도 영상의 시각에 맞춘다.
+  if (film && (film.hasAttribute('poster') || film.classList.contains('playing'))) {
+    const phase = film.currentTime * TAU / 32;
+    cam = orbitCam(phase, 0, TITLE_SCENE.elevation);
+    light = orbitLight(TITLE_SCENE, phase);
+  }
+  // 조각에서 광원으로 향하는 방향을 카메라의 가로·세로 축에 투영한다.
+  const target = view.is3D ? view.project(0, PL + 1.02, 0) : { x: .5, y: .5 };
+  const cx = target.x * w, cy = target.y * h, az = d2r(light.az - cam.az), el = d2r(cam.el);
+  const right = Math.sin(az), up = Math.tan(d2r(light.el)) * Math.cos(el) - Math.cos(az) * Math.sin(el);
+  const angle = Math.atan2(right, up), strength = Math.min(1, Math.hypot(right, up) * 3);
+  const radius = Math.min(w, h) * .27, length = Math.max(w, h) * .88;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(angle); ctx.scale(radius, length);
+  const haze = ctx.createRadialGradient(0, -1, 0, 0, -1, 1);
+  haze.addColorStop(0, '#ffe6b52a'); haze.addColorStop(.55, '#ffdea512'); haze.addColorStop(1, '#ffdc9e00');
+  ctx.fillStyle = haze; ctx.globalAlpha = strength;
+  ctx.fillRect(-1, -2, 2, 2);
+  ctx.scale(.34, 1); ctx.globalAlpha = strength * .32;
+  ctx.fillRect(-1, -2, 2, 2);
+  ctx.restore();
+  // 빛줄기를 그릴 때와 같은 타원 안에서만 먼지가 보이고 가장자리에서는 희미해진다.
+  const sin = Math.sin(angle), cos = Math.cos(angle);
+  return (x, y) => {
+    const dx = x * w - cx, dy = y * h - cy;
+    const across = (dx * cos + dy * sin) / radius, along = (dx * sin - dy * cos) / length;
+    const d2 = across * across + (1 - along) ** 2;
+    return strength * .85 * clamp((1 - d2) * 1.6, 0, 1) ** 2;
+  };
+}
 function resetFrontView(view, scene, forOrbit) {
   view.setLight(forOrbit ? orbitLight(scene, 0) : { az: scene.az, el: scene.el, power: 1 }, true);
   view.setCam({ az: 0, el: view.is3D ? scene.elevation : 12, zoom: forOrbit ? scene.zoom : 1, px: 0, py: 0 }, true);
@@ -2244,6 +2286,7 @@ function animateOrbit(hero, view, scene) {
     film.onerror = () => { film.classList.remove('playing'); button.hidden = true; };
     hero.append(film);
   }
+  if (!ending && !RM) dust = createDust(hero, (ctx, w, h) => paintTitleBeam(ctx, w, h, view, film));
   button.onclick = () => { orbitEnabled = !orbitEnabled; resumeAt = 0; updateButton(); };
   updateButton(); hero.append(button);
   const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
@@ -2263,13 +2306,17 @@ function animateOrbit(hero, view, scene) {
       phase = Math.asin(offset);
       elevation = view.cam.el - 1.5 * offset * offset;
     }
+    if (!ending) dust?.draw(0);
   };
   function tick(now) {
     raf = requestAnimationFrame(tick);
     const dt = Math.min((now - prev) / 1000, .08); prev = now;
     const move = orbitEnabled && view.loaded && visible && !document.hidden && now >= resumeAt &&
       !hero.matches(':active') && !document.activeElement?.matches('input,textarea') && $('#overlay').hidden;
-    if (ending && move) advanceDawn(view, hero, dt * 1000);
+    if (move) {
+      if (ending) advanceDawn(view, hero, dt * 1000);
+      else dust?.draw(dt * 1000);
+    }
     if (film && running !== move) {
       running = move;
       if (move) {
@@ -2285,8 +2332,7 @@ function animateOrbit(hero, view, scene) {
     phase += step;
     lightPhase += step;
     if (scene.candles) view.setCandles(scene.candles, lightPhase);
-    const a = Math.sin(phase);
-    view.setCam({ az: center + 16 * a, el: elevation + 1.5 * a * a }, true);
+    view.setCam(orbitCam(phase, center, elevation), true);
     // 직접 빛을 옮긴 뒤에도 현재 위치에서 천천히 원래 경로로 돌아온다.
     const light = orbitLight(scene, lightPhase), limit = 12 * dt * speed;
     light.az = clamp(light.az, view.light.az - limit, view.light.az + limit);
