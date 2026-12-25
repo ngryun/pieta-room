@@ -1456,7 +1456,7 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '시작 화면에서 조각을 보는 시점이 천천히 바뀝니다. 조각 왼쪽 위의 버튼으로 멈추거나 다시 움직일 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전이 꺼진 상태로 시작합니다.'),
+        h('li', null, '시작 화면에서는 시점과 빛의 방향이 함께 바뀝니다. 조각 왼쪽 위의 버튼으로 둘 다 멈추거나 다시 움직일 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
       h('div', null, h('h3', null, '자매 게임'), h('ul', null,
@@ -1836,12 +1836,17 @@ function renderEnding() {
 
 /* ---------- 시작 화면 ---------- */
 let releaseTitleMotion = null, titleMoving = !RM;
-function titleCamera(view) {
-  view.setLight({ az: 45, el: 40, power: 1 }, true);
+// 정면을 지날 때 빛을 조금 높여 얼굴과 옷주름의 그늘을 살린다.
+function titleLight(phase) {
+  const s = Math.sin(phase);
+  return { az: 45 * Math.cos(phase) - 12 * s, el: 40 + 8 * s * s + 3 * s, power: .68 };
+}
+function resetFrontView(view, light = { az: 45, el: 40, power: 1 }) {
+  view.setLight(light, true);
   view.setCam({ az: 0, el: view.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, true);
 }
 function animateTitle(hero, view) {
-  let phase = 0, center = 0, elevation = 4, speed = 0, resumeAt = 0, prev = 0, raf;
+  let phase = 0, lightPhase = 0, center = 0, elevation = 4, speed = 0, resumeAt = 0, prev = 0, raf;
   let visible = true, running = false;
   // 2D의 정해진 시점 사이를 건너뛰지 않도록 같은 모형을 미리 렌더링한 무음 영상을 쓴다.
   const film = view.is3D ? null : h('video', { loop: true, playsinline: true, muted: true, 'aria-hidden': 'true' });
@@ -1890,9 +1895,16 @@ function animateTitle(hero, view) {
     }
     if (!move || film) { speed = 0; return; }
     speed = Math.min(1, speed + dt);
-    phase += dt * speed * TAU / 32;
+    const step = dt * speed * TAU / 32;
+    phase += step;
+    lightPhase += step;
     const a = Math.sin(phase);
     view.setCam({ az: center + 16 * a, el: elevation + 1.5 * a * a }, true);
+    // 직접 빛을 옮긴 뒤에도 현재 위치에서 천천히 원래 경로로 돌아온다.
+    const light = titleLight(lightPhase), limit = 12 * dt * speed;
+    light.az = clamp(light.az, view.light.az - limit, view.light.az + limit);
+    light.el = clamp(light.el, view.light.el - limit, view.light.el + limit);
+    view.setLight(light, true);
   }
   raf = requestAnimationFrame(tick);
   return () => {
@@ -1900,14 +1912,14 @@ function animateTitle(hero, view) {
     if (observer) observer.disconnect();
     if (film) film.pause();
     view.onChange = null;
-    if (!view.disposed) titleCamera(view);
+    if (!view.disposed) resetFrontView(view);
   };
 }
 function renderTitle() {
   app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
   const hero = h('div', { class: 'hero' }); mountViewer(hero, false);
   V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(0); V.setLamp(false); V.mode = 'cam';
-  titleCamera(V);
+  resetFrontView(V, titleLight(0));
   const saved = load(), resumable = saved && saved.phase !== 'title';
   // 시작 화면의 S에는 새 모둠이 입력한 값만 둔다. 이어서 할 때는 저장된 모둠을 그대로 불러온다.
   const start = () => {
