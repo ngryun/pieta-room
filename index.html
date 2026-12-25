@@ -55,7 +55,7 @@ a{color:var(--gold)}
 .title{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
 .title .hero{position:relative;min-height:340px;background:#070605}
 .title .hero .vhost,.ending .pic .vhost{position:absolute;inset:0;height:100%;min-height:0}
-.title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,12,11,0) 60%,var(--ground) 100%);pointer-events:none}
+.title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 75%,rgba(13,12,11,.14) 92%,var(--ground) 100%);pointer-events:none}
 .orbit-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .35s}
 .orbit-film.playing,.orbit-film[poster]{opacity:1}
 .orbit-toggle{position:absolute;z-index:1;top:16px;left:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e3b56066;border-radius:50%;color:var(--gold-hi);background:rgba(13,12,11,.68)}
@@ -66,7 +66,7 @@ a{color:var(--gold)}
 .kicker{font-family:var(--f-latin);letter-spacing:.22em;font-size:.8rem;color:var(--gold);text-transform:uppercase}
 .title h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2.6rem,6vw,4.4rem);line-height:1.08;letter-spacing:.01em}
 .title .sub{font-size:1.06rem;color:var(--muted)}
-.title .story{border-left:2px solid var(--gold);padding:2px 0 2px 14px;color:var(--text);font-size:.98rem}
+.title .story{border-left:2px solid var(--gold);padding:2px 0 2px 14px;color:var(--text);font-size:.98rem;word-break:keep-all}
 .title .story small{display:block;color:var(--muted);margin-top:6px}
 .facts-line{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--muted);font-size:.9rem}
 .facts-line b{color:var(--text);font-weight:400;font-family:var(--f-mono);font-size:.86rem}
@@ -86,7 +86,7 @@ a{color:var(--gold)}
 @media (max-width:820px){
   .title{grid-template-columns:1fr;grid-template-rows:auto auto}
   .title .hero{height:38vh;min-height:250px}
-  .title .hero::after{background:linear-gradient(180deg,rgba(13,12,11,0) 70%,var(--ground) 100%)}
+  .title .hero::after{background:linear-gradient(180deg,transparent 83%,var(--ground) 100%)}
   .title .side{align-content:start;padding-top:6px}
 }
 @media (max-width:540px){
@@ -758,6 +758,8 @@ function createViewer3D(host, opts) {
   function resize() {
     const r = host.getBoundingClientRect(); W = Math.max(2, Math.round(r.width)); H = Math.max(2, Math.round(r.height));
     renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); applyCam();
+    // 시작 화면에서 퍼즐로 넘어갈 때 크기가 바뀌며 비워진 캔버스를 바로 채운다.
+    if (V.loaded && !V.disposed) drawScene();
   }
   const ro = window.ResizeObserver ? new ResizeObserver(resize) : null; if (ro) ro.observe(host); else window.addEventListener('resize', resize);
 
@@ -795,13 +797,16 @@ function createViewer3D(host, opts) {
   var raf = 0, run = 0, slow = 0, idle = 0, prev = 0, wN = 0, wT = 0, quietUntil = 0;
   function quiet(ms) { quietUntil = Math.max(quietUntil, performance.now() + ms); wN = 0; wT = 0; slow = 0; }
   const onVis = () => quiet(1500); document.addEventListener('visibilitychange', onVis);
+  function drawScene() {
+    if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+    dirty = false; renderer.render(scene, camera);
+  }
   function frame(now) {
     raf = requestAnimationFrame(frame);
     if (fly) fly();
     if (!dirty) { if (++idle > 3) { run = 0; wN = 0; wT = 0; } prev = now; return; }
     idle = 0; run++;
-    if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
-    dirty = false; renderer.render(scene, camera);
+    drawScene();
     const dt = now - prev; prev = now;
     if (run < 3 || dt <= 0 || dt > 1500 || now < quietUntil) return;   // 이어 그리기의 첫 장들과 큰 멈칫은 재지 않는다
     wN++; wT += dt;
@@ -1507,7 +1512,7 @@ function openTeacher() {
       h('div', null, h('h3', null, '한눈에'), h('ul', null,
         h('li', null, '대상: 고등학교 미술 감상 · 수업 1차시(50분) 가운데 게임 20분 안팎'),
         h('li', null, '인원: 2~4명 모둠, 모둠당 기기 1대(크롬북·태블릿·노트북·스마트폰 브라우저)'),
-        h('li', null, '흐름: 다섯 단계를 차례로 풉니다. 단계를 마칠 때마다 경당의 촛불이 하나씩 켜지고, 다섯 개가 켜지면 문이 열립니다. 그 뒤 ‘빛의 방’에서 자유롭게 빛을 놓고 사진을 남깁니다.'),
+        h('li', null, '새 게임을 시작하면 다섯 촛불이 한꺼번에 꺼집니다. 단계를 마칠 때마다 하나씩 다시 켜지고, 다섯 개가 모두 켜지면 문이 열립니다. 그 뒤 ‘빛의 방’에서 자유롭게 빛을 놓고 사진을 남깁니다.'),
         h('li', null, '조작: 조각 화면 아래의 시점 · 빛 · 옮기기 단추로 끌어서 움직일 것을 고릅니다. 화살표 단추와 ＋ － 단추, 키보드로도 모두 할 수 있습니다.'))),
       h('div', null, h('h3', null, '교육철학'), h('div', { class: 'stack' },
         h('div', { class: 'note-item' }, h('h4', null, '사회적 구성주의'),
@@ -1962,7 +1967,7 @@ function renderEnding() {
 }
 
 /* ---------- 시작과 탈출 기록 화면의 조각 감상 ---------- */
-const TITLE_SCENE = { candles: 0, elevation: 4, zoom: 1, az: 45, el: 40, film: 'assets/title-orbit.webm' };
+const TITLE_SCENE = { candles: 5, elevation: 4, zoom: 1.06, az: 45, el: 40, film: 'assets/title-orbit.webm', poster: 'assets/title-still.jpg' };
 const ENDING_SCENE = { candles: 5, elevation: 2, zoom: 1.04, az: -40, el: 38, film: 'assets/ending-orbit.webm', poster: 'assets/ending-still.jpg' };
 let orbitEnabled = !RM;
 // 정면을 지날 때 빛을 조금 높여 얼굴과 옷주름의 그늘을 살린다.
@@ -1991,7 +1996,11 @@ function animateOrbit(hero, view, scene) {
   }
   if (film) {
     film.muted = true;
-    film.onplaying = () => { if (running) film.classList.add('playing'); };
+    film.onplaying = () => {
+      if (!running) return;
+      view.setCandles(0);
+      film.classList.add('playing');
+    };
     film.onerror = () => { film.classList.remove('playing'); button.hidden = true; };
     hero.append(film);
   }
@@ -2003,8 +2012,11 @@ function animateOrbit(hero, view, scene) {
   if (observer) observer.observe(hero);
   view.onChange = kind => {
     resumeAt = performance.now() + 3500;
-    if (film) { film.removeAttribute('poster'); film.classList.remove('playing'); }
-    else if (kind === 'cam') {
+    if (film) {
+      // 직접 조작하면 영상 대신 현재 시점의 그림과 심지 위 불꽃을 보여 준다.
+      film.removeAttribute('poster'); film.classList.remove('playing');
+      view.setCandles(scene.candles, film.currentTime * TAU / 32);
+    } else if (kind === 'cam') {
       // 직접 돌려 놓은 위치에서 이어 움직인다. 시점의 한계에서도 각도가 튀지 않게 한다.
       center = clamp(view.cam.az, CAMLIM.az[0] + 16, CAMLIM.az[1] - 16);
       const offset = (view.cam.az - center) / 16;
@@ -2044,7 +2056,7 @@ function animateOrbit(hero, view, scene) {
   return () => {
     cancelAnimationFrame(raf);
     if (observer) observer.disconnect();
-    if (film) film.pause();
+    if (film) { running = false; film.pause(); }
     view.onChange = null;
     // 퍼즐과 빛의 방은 자동 회전을 멈춘 시점에 관계없이 같은 구도에서 시작한다.
     if (!view.disposed) resetFrontView(view, scene, false);
@@ -2078,7 +2090,7 @@ function renderTitle() {
       h('div', { class: 'kicker' }, 'Michelangelo · Pietà'),
       h('h1', null, '피에타의 빛'),
       p_({ class: 'sub' }, '미켈란젤로의 조각을 빛과 시점으로 읽는 3D 방탈출'),
-      h('div', { class: 'story' }, '관람 시간이 끝난 밤, 견학 온 미술반이 경당에 남았다. 불 꺼진 경당에는 등 하나와 꺼진 촛대 다섯. 조각을 보는 법을 하나 익힐 때마다 촛불이 하나씩 켜지고, 다섯이 모두 켜지면 문이 열린다.', h('small', null, '지어낸 이야기입니다. 실제 「피에타」는 유리벽 뒤에 있어 가까이 갈 수 없습니다.')),
+      h('div', { class: 'story' }, '관람이 끝난 밤, 미술반만 경당에 남았다. 문이 닫히는 순간 다섯 촛불이 한꺼번에 꺼진다. 친구와 함께 조각을 보는 법을 하나씩 익힐 때마다 촛불이 다시 켜진다. 다섯을 모두 밝히면 문이 열린다.', h('small', null, '지어낸 이야기입니다. 실제 「피에타」는 유리벽 뒤에 있어 가까이 갈 수 없습니다.')),
       h('div', { class: 'facts-line' }, h('span', null, h('b', null, '5'), ' 단계'), h('span', null, h('b', null, '20'), ' 분 안팎'), h('span', null, h('b', null, '2~4'), ' 명 모둠'), h('span', null, '고등학교 미술 감상')),
       h('div', { class: 'start-card', onkeydown: nextField },
         resumable ? h('div', { class: 'resume' },
