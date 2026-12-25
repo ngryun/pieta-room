@@ -54,10 +54,10 @@ a{color:var(--gold)}
 /* ---------- 시작 화면 ---------- */
 .title{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);overflow:hidden}
 .title .hero{position:relative;min-height:340px;background:#070605}
-.title .hero .vhost{position:absolute;inset:0;height:100%;min-height:0}
+.title .hero .vhost,.ending .pic .vhost{position:absolute;inset:0;height:100%;min-height:0}
 .title .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,12,11,0) 60%,var(--ground) 100%);pointer-events:none}
-.title .hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .35s}
-.title .hero video.playing{opacity:1}
+.orbit-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;opacity:0;transition:opacity .35s}
+.orbit-film.playing,.orbit-film[poster]{opacity:1}
 .orbit-toggle{position:absolute;z-index:1;top:16px;left:16px;width:44px;height:44px;display:grid;place-items:center;border:1px solid #e3b56066;border-radius:50%;color:var(--gold-hi);background:rgba(13,12,11,.68)}
 .orbit-toggle:hover{background:var(--panel-2);border-color:var(--gold)}
 .orbit-toggle::before{content:"";width:5px;height:14px;border-inline:3px solid}
@@ -232,9 +232,9 @@ input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-
 
 /* ---------- 엔딩 ---------- */
 .ending{max-width:860px;margin:0 auto;padding:26px 16px 60px;display:grid;gap:22px}
-.ending h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.15}
-.ending .pic{border-radius:14px;overflow:hidden;background:#070605;height:min(52vh,460px);position:relative}
-.ending .pic .vhost{position:absolute;inset:0}
+.ending h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,5vw,3rem);line-height:1.15;word-break:keep-all}
+.ending .pic{border-radius:14px;overflow:hidden;background:#070605;height:min(52vh,460px,100vw - 32px);position:relative}
+.ending .pic .orbit-film{width:200%;left:-50%}
 .epi{display:grid;gap:10px}
 .cert{background:var(--marble);color:var(--marble-ink);border-radius:14px;padding:20px 22px;display:grid;gap:10px;position:relative;overflow:hidden}
 .cert .head{font-family:var(--f-display);font-size:1.5rem}
@@ -1456,7 +1456,7 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '시작 화면에서는 시점과 빛의 방향이 함께 바뀝니다. 조각 왼쪽 위의 버튼으로 둘 다 멈추거나 다시 움직일 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
+        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 함께 바뀝니다. 조각 왼쪽 위의 버튼으로 둘 다 멈추거나 다시 움직일 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
       h('div', null, h('h3', null, '자매 게임'), h('ul', null,
@@ -1477,7 +1477,7 @@ function renderTop() {
     h('button', { class: 'hbtn', type: 'button', 'data-act': 'note', onclick: () => openNotebook() }, '수첩'), h('button', { class: 'hbtn', type: 'button', 'data-act': 'set', 'aria-label': '설정', onclick: openSettings }, '설정'));
 }
 function mountViewer(parent, withOv) {
-  if (releaseTitleMotion) { releaseTitleMotion(); releaseTitleMotion = null; }
+  if (releaseOrbit) { releaseOrbit(); releaseOrbit = null; }
   ensureViewer(); parent.append(vhost);
   if (ovEl) ovEl.remove(); ovEl = null;
   if (withOv) { ovEl = h('svg', { class: 'ov', 'aria-hidden': 'false' }); vhost.append(ovEl); }
@@ -1803,7 +1803,6 @@ async function downloadGroupRecord() {
 function renderEnding() {
   app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
   const pic = h('div', { class: 'pic' }); mountViewer(pic, false);
-  V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(5); V.setLamp(false); V.mode = 'cam'; V.setLight({ az: -40, el: 38, power: 1 }, true); V.setCam({ az: 0, el: V.is3D ? 2 : 12, zoom: 1, px: 0, py: 0 }, true);
   app.append(h('main', { class: 'ending' },
     h('div', null, h('div', { class: 'kicker' }, 'Pietà · 1498–1499'), h('h1', null, '다섯 촛불이 켜지고, 문이 열렸다')), pic,
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'lightroom', onclick: enterLightRoom }, '빛의 방으로 들어가기'),
@@ -1831,30 +1830,36 @@ function renderEnding() {
       p_('친구의 글을 읽고, 친구가 발견한 특징을 더 잘 보여 줄 빛이나 자리를 한 문장으로 권해 주세요.')),
     h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '화면 속 조각에 대하여'), creditBlock()),
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => openNotebook('notes') }, '수첩 보기'), h('button', { class: 'btn', type: 'button', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정'), resetButton())));
+  releaseOrbit = animateOrbit(pic, V, ENDING_SCENE);
   refreshRecord(); renderPhotoChoice();
 }
 
-/* ---------- 시작 화면 ---------- */
-let releaseTitleMotion = null, titleMoving = !RM;
+/* ---------- 시작과 탈출 기록 화면의 조각 감상 ---------- */
+const TITLE_SCENE = { candles: 0, elevation: 4, zoom: 1, az: 45, el: 40, film: 'assets/title-orbit.webm' };
+const ENDING_SCENE = { candles: 5, elevation: 2, zoom: 1.04, az: -40, el: 38, film: 'assets/ending-orbit.webm', poster: 'assets/ending-still.jpg' };
+let releaseOrbit = null, orbitEnabled = !RM;
 // 정면을 지날 때 빛을 조금 높여 얼굴과 옷주름의 그늘을 살린다.
-function titleLight(phase) {
+function orbitLight(scene, phase) {
   const s = Math.sin(phase);
-  return { az: 45 * Math.cos(phase) - 12 * s, el: 40 + 8 * s * s + 3 * s, power: .68 };
+  return { az: scene.az * Math.cos(phase) - Math.sign(scene.az) * 12 * s, el: scene.el + 8 * s * s + 3 * s, power: .68 };
 }
-function resetFrontView(view, light = { az: 45, el: 40, power: 1 }) {
-  view.setLight(light, true);
-  view.setCam({ az: 0, el: view.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, true);
+function resetFrontView(view, scene, forOrbit) {
+  view.setLight(forOrbit ? orbitLight(scene, 0) : { az: scene.az, el: scene.el, power: 1 }, true);
+  view.setCam({ az: 0, el: view.is3D ? scene.elevation : 12, zoom: forOrbit ? scene.zoom : 1, px: 0, py: 0 }, true);
 }
-function animateTitle(hero, view) {
-  let phase = 0, lightPhase = 0, center = 0, elevation = 4, speed = 0, resumeAt = 0, prev = 0, raf;
+function animateOrbit(hero, view, scene) {
+  view.onChange = null; view.onTap = null; view.mode = 'cam';
+  view.setBlock(null); view.setCandles(scene.candles); view.setLamp(false);
+  resetFrontView(view, scene, true);
+  let phase = 0, lightPhase = 0, center = 0, elevation = scene.elevation, speed = 0, resumeAt = 0, prev = 0, raf;
   let visible = true, running = false;
   // 2D의 정해진 시점 사이를 건너뛰지 않도록 같은 모형을 미리 렌더링한 무음 영상을 쓴다.
-  const film = view.is3D ? null : h('video', { loop: true, playsinline: true, muted: true, 'aria-hidden': 'true' });
+  const film = view.is3D ? null : h('video', { class: 'orbit-film', poster: scene.poster, loop: true, playsinline: true, muted: true, 'aria-hidden': 'true' });
   const button = h('button', { type: 'button', class: 'orbit-toggle' });
   function updateButton() {
-    button.title = titleMoving ? '자동 회전 멈추기' : '자동 회전 시작하기';
+    button.title = orbitEnabled ? '자동 회전 멈추기' : '자동 회전 시작하기';
     button.setAttribute('aria-label', button.title);
-    button.classList.toggle('paused', !titleMoving);
+    button.classList.toggle('paused', !orbitEnabled);
   }
   if (film) {
     film.muted = true;
@@ -1862,7 +1867,7 @@ function animateTitle(hero, view) {
     film.onerror = () => { film.classList.remove('playing'); button.hidden = true; };
     hero.append(film);
   }
-  button.onclick = () => { titleMoving = !titleMoving; resumeAt = 0; updateButton(); };
+  button.onclick = () => { orbitEnabled = !orbitEnabled; resumeAt = 0; updateButton(); };
   updateButton(); hero.append(button);
   const observer = window.IntersectionObserver && new IntersectionObserver(entries => {
     visible = entries[entries.length - 1].intersectionRatio >= .1;
@@ -1870,7 +1875,7 @@ function animateTitle(hero, view) {
   if (observer) observer.observe(hero);
   view.onChange = kind => {
     resumeAt = performance.now() + 3500;
-    if (film) film.classList.remove('playing');
+    if (film) { film.removeAttribute('poster'); film.classList.remove('playing'); }
     else if (kind === 'cam') {
       // 직접 돌려 놓은 위치에서 이어 움직인다. 시점의 한계에서도 각도가 튀지 않게 한다.
       center = clamp(view.cam.az, CAMLIM.az[0] + 16, CAMLIM.az[1] - 16);
@@ -1882,14 +1887,14 @@ function animateTitle(hero, view) {
   function tick(now) {
     raf = requestAnimationFrame(tick);
     const dt = Math.min((now - prev) / 1000, .08); prev = now;
-    const move = titleMoving && view.loaded && visible && !document.hidden && now >= resumeAt &&
-      !hero.matches(':active') && document.activeElement?.tagName !== 'INPUT' && $('#overlay').hidden;
+    const move = orbitEnabled && view.loaded && visible && !document.hidden && now >= resumeAt &&
+      !hero.matches(':active') && !document.activeElement?.matches('input,textarea') && $('#overlay').hidden;
     if (film && running !== move) {
       running = move;
       if (move) {
-        if (!film.src) film.src = 'assets/title-orbit.webm';
+        if (!film.src) film.src = scene.film;
         film.play().catch(err => {
-          if (err.name === 'NotAllowedError' && hero.isConnected) { titleMoving = false; updateButton(); }
+          if (err.name === 'NotAllowedError' && hero.isConnected) { orbitEnabled = false; updateButton(); }
         });
       } else film.pause();
     }
@@ -1901,7 +1906,7 @@ function animateTitle(hero, view) {
     const a = Math.sin(phase);
     view.setCam({ az: center + 16 * a, el: elevation + 1.5 * a * a }, true);
     // 직접 빛을 옮긴 뒤에도 현재 위치에서 천천히 원래 경로로 돌아온다.
-    const light = titleLight(lightPhase), limit = 12 * dt * speed;
+    const light = orbitLight(scene, lightPhase), limit = 12 * dt * speed;
     light.az = clamp(light.az, view.light.az - limit, view.light.az + limit);
     light.el = clamp(light.el, view.light.el - limit, view.light.el + limit);
     view.setLight(light, true);
@@ -1912,14 +1917,14 @@ function animateTitle(hero, view) {
     if (observer) observer.disconnect();
     if (film) film.pause();
     view.onChange = null;
-    if (!view.disposed) resetFrontView(view);
+    // 퍼즐과 빛의 방은 자동 회전을 멈춘 시점에 관계없이 같은 구도에서 시작한다.
+    if (!view.disposed) resetFrontView(view, scene, false);
   };
 }
+/* ---------- 시작 화면 ---------- */
 function renderTitle() {
   app.innerHTML = ''; topEl = panelEl = ctlEl = null; stageLive = stageTap = null;
   const hero = h('div', { class: 'hero' }); mountViewer(hero, false);
-  V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(0); V.setLamp(false); V.mode = 'cam';
-  resetFrontView(V, titleLight(0));
   const saved = load(), resumable = saved && saved.phase !== 'title';
   // 시작 화면의 S에는 새 모둠이 입력한 값만 둔다. 이어서 할 때는 저장된 모둠을 그대로 불러온다.
   const start = () => {
@@ -1957,7 +1962,7 @@ function renderTitle() {
         h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', 'data-act': 'teacher', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정')),
         h('div', { class: 'tiny' }, V.is3D ? '조각을 끌어 돌려 보세요. ' : '2D 화면으로 진행합니다. ', '이름과 진행 기록은 이 브라우저에만 저장됩니다.')),
       p_({ class: 'small muted' }, '화면의 조각은 원작의 스캔이 아니라 오늘날의 작가가 새로 빚은 3D 재현작으로, 세부가 원작과 다릅니다. 3D 모형: “', h('a', { href: CREDIT.url, target: '_blank', rel: 'noopener' }, CREDIT.title), '” · ', CREDIT.author, ' · ', CREDIT.license, ', 면 수와 질감을 줄이고 재질을 고쳐 사용. three.js (MIT).'))));
-  releaseTitleMotion = animateTitle(hero, V);
+  releaseOrbit = animateOrbit(hero, V, TITLE_SCENE);
 }
 
 function render() {
