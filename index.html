@@ -520,6 +520,21 @@ function paintPlinth(x, w, hh) {   // 받침의 잿빛 흰 돌
 }
 function glowTex() { const c = mk(64, 64), x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,236,190,1)'); g.addColorStop(.25, 'rgba(255,196,110,.55)'); g.addColorStop(1, 'rgba(255,150,60,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
 
+function flameTex() {
+  const c = mk(64, 128), x = c.getContext('2d');
+  x.scale(1, 2);
+  const fire = x.createRadialGradient(32, 40, 0, 32, 40, 31);
+  fire.addColorStop(0, '#fff'); fire.addColorStop(.5, '#fff9c9'); fire.addColorStop(1, '#ff951e');
+  x.beginPath(); x.moveTo(35, 2);
+  x.bezierCurveTo(32, 17, 57, 32, 55, 46);
+  x.bezierCurveTo(52, 67, 10, 65, 9, 46);
+  x.bezierCurveTo(8, 32, 23, 20, 35, 2);
+  x.shadowColor = '#ff9c24'; x.shadowBlur = 7; x.fillStyle = fire; x.fill();
+  x.shadowBlur = 0; x.strokeStyle = '#793216'; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(32, 62); x.quadraticCurveTo(32, 57, 29, 54); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+
 /* 대리석 재질: 흰 바탕, 옅은 잿빛 결, 빛이 살짝 스며드는 느낌(감싸는 빛) */
 function marbleMaterial(maps, oct) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map: maps.color, normalMap: maps.normal, roughnessMap: maps.rough, roughness: .92, metalness: 0, side: THREE.FrontSide });
@@ -600,13 +615,16 @@ function createViewer3D(host, opts) {
   mesh(new T.BoxGeometry(3.34, .12, 2.44), mPlinth, 0, PL - .06, 0, true, true);
   /* 촛대 다섯 */
   const tGlow = keep(glowTex()); const mBrass = std({ color: 0x8a6a34, roughness: .38, metalness: .85 }), mWax = std({ color: 0xe9dfc8, roughness: .7 });
-  const candles = [];
+  const candles = [], tFlame = keep(flameTex());
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * .5, g = new T.Group(); g.position.set(x, PL, 1.07); g.scale.setScalar(.5); room.add(g);
     const add = (geo, m, y) => { const o = new T.Mesh(keep(geo), m); o.position.y = y; g.add(o); return o; };
     add(new T.CylinderGeometry(.07, .1, .04, 16), mBrass, .02); add(new T.CylinderGeometry(.018, .018, .3, 10), mBrass, .19); add(new T.CylinderGeometry(.06, .03, .03, 16), mBrass, .35); add(new T.CylinderGeometry(.022, .022, .2, 10), mWax, .46);
-    const fl = new T.Sprite(keep(new T.SpriteMaterial({ map: tGlow, blending: T.AdditiveBlending, depthWrite: false, transparent: true }))); fl.position.y = .6; fl.scale.set(.22, .3, 1); fl.visible = false; g.add(fl);
-    candles.push(fl);
+    const wick = new T.Group(); wick.position.y = .56; g.add(wick);
+    const glow = new T.Sprite(keep(new T.SpriteMaterial({ map: tGlow, color: 0xff9030, blending: T.AdditiveBlending, depthWrite: false })));
+    const flame = new T.Sprite(keep(new T.SpriteMaterial({ map: tFlame, depthWrite: false, toneMapped: false })));
+    glow.center.set(.5, .32); flame.center.set(.5, .04);
+    wick.add(glow, flame); candles.push({ wick, glow, flame });
   }
   const candleLight = new T.PointLight(0xffb060, 0, 5, 2); candleLight.position.set(0, PL + .5, 1.5); scene.add(candleLight);
 
@@ -675,7 +693,27 @@ function createViewer3D(host, opts) {
   }
   V.setCam = (o, quiet, fromFly) => { if (!fromFly) fly = null; Object.assign(V.cam, o); applyCam(); if (!quiet && V.onChange) V.onChange('cam'); };
   V.setLight = (o, quiet) => { Object.assign(V.light, o); applyLight(); if (!quiet && V.onChange) V.onChange('light'); };
-  V.setCandles = n => { candles.forEach((c, i) => c.visible = i < n); candleLight.intensity = n ? .12 + n * .05 : 0; dirty = true; };
+  V.setCandles = (n, phase = 0) => {
+    let light = n ? .12 : 0;
+    candles.forEach(({ wick, glow, flame }, i) => {
+      wick.visible = i < n;
+      if (!wick.visible) return;
+      // 심지를 축으로 불꽃마다 다른 속도로 기울고 일렁인다. 정수 배로 겹쳐 32초 영상의 양 끝을 잇는다.
+      const breeze = Math.sin(5 * phase - .7 * i);
+      const sway = Math.sin((13 + i) * phase + 2.4 * i + .85 * breeze);
+      const ripple = Math.sin((31 + 3 * i) * phase + 4.7 * i);
+      const flutter = Math.sin((73 + 5 * i) * phase + 1.6 * i);
+      const tilt = (.78 + .22 * breeze) * (.19 * sway + .09 * ripple + .04 * flutter);
+      const lift = .10 * Math.cos((23 + 2 * i) * phase + 3.8 * i) + .05 * ripple + .035 * flutter;
+      flame.material.rotation = tilt;
+      flame.scale.set(.078 * (1 - .45 * lift), .155 * (1 + lift), 1);
+      glow.material.rotation = tilt;
+      glow.scale.setScalar(.34 * (1 + .55 * lift));
+      glow.material.opacity = .65 + 1.3 * lift;
+      light += .05 * (1 + lift);
+    });
+    candleLight.intensity = light; dirty = true;
+  };
   V.setBlock = b => { blockG.visible = !!b; if (b) { blockG.scale.set(b.w, b.h, b.d); blockG.position.set(0, PL + b.h / 2, 0); } dirty = true; };
   V.setLamp = on => { lamp.visible = on; dirty = true; };
   V.project = (x, y, z) => { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2, y: (1 - v3.y) / 2, front: v3.z < 1 }; };
@@ -1456,7 +1494,7 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 함께 바뀝니다. 조각 왼쪽 위의 버튼으로 둘 다 멈추거나 다시 움직일 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
+        h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 탈출 후에는 다섯 촛불도 은은하게 일렁입니다. 조각 왼쪽 위의 버튼으로 모든 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 정지된 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
       h('div', null, h('h3', null, '자매 게임'), h('ul', null,
@@ -1903,6 +1941,7 @@ function animateOrbit(hero, view, scene) {
     const step = dt * speed * TAU / 32;
     phase += step;
     lightPhase += step;
+    if (scene.candles) view.setCandles(scene.candles, lightPhase);
     const a = Math.sin(phase);
     view.setCam({ az: center + 16 * a, el: elevation + 1.5 * a * a }, true);
     // 직접 빛을 옮긴 뒤에도 현재 위치에서 천천히 원래 경로로 돌아온다.
