@@ -178,8 +178,19 @@ input[type=range]{width:100%;height:44px;margin:0;background:transparent;accent-
 .ortho .o{position:relative;width:100%;aspect-ratio:1;background:#efeae0;border-radius:8px;overflow:hidden}
 .ortho .o img{position:absolute;inset:0;width:100%;height:100%}
 .ortho .o i{position:absolute;border:2px solid #b0751a;background:rgba(227,181,96,.22)}
-.photo-strip{display:flex;gap:8px;flex-wrap:wrap}
-.photo-strip img{width:112px;border-radius:6px;border:1px solid var(--line-2)}
+.photo-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:8px}
+.photo-strip button{display:grid;gap:5px;min-width:0;background:transparent;border:1px solid var(--line-2);border-radius:10px;padding:5px;font-size:.87rem}
+.photo-strip img{width:100%;height:clamp(110px,16vh,170px);object-fit:contain;border-radius:6px;background:#0d0c0b}
+.photo-strip [aria-pressed="true"]{border-color:var(--gold);background:var(--gold);color:var(--gold-ink);font-weight:700}
+.photo-choice{display:grid;gap:9px;min-width:0}
+.photo-choice .btn{justify-self:start}
+.photo-choice p{overflow-wrap:anywhere}
+.group-shot{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:16px;margin:0}
+.group-shot img{display:block;width:100%;max-height:270px;object-fit:contain;background:#0d0c0b;border-radius:9px}
+.group-shot figcaption{display:grid;gap:6px;overflow-wrap:anywhere}
+.group-shot b{color:#855616}
+.cert .photo-strip [aria-pressed="true"]{background:var(--marble-ink);border-color:var(--marble-ink);color:var(--marble)}
+@media (max-width:540px){.group-shot{grid-template-columns:1fr;gap:10px}}
 @media (max-width:820px){
   .game{height:auto;min-height:100dvh;display:block}
   .topbar{position:sticky;top:0;background:var(--ground);flex-wrap:nowrap;gap:8px;min-height:57px}
@@ -311,7 +322,7 @@ if (window.THREE) {
 (() => {
 'use strict';
 /* ================= 기본 도구 ================= */
-const KEY = 'pieta-room-v1';
+const KEY = 'pieta-room-v1', PHOTO_KEY = KEY + '-photos';
 const TAU = Math.PI * 2;
 const RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const $ = (s, el = document) => el.querySelector(s);
@@ -341,11 +352,11 @@ const fmt = s => { s = Math.max(0, s | 0); return String((s / 60) | 0).padStart(
 function toast(msg) { const t = h('div', { class: 'toast' }, msg); $('#toasts').replaceChildren(t); setTimeout(() => t.remove(), 2600); }
 
 /* ================= 상태 ================= */
-const fresh = () => ({ v: 1, phase: 'title', name: '', elapsed: 0, hints: 0, stage: 0, step: {}, solved: {}, hintLv: {}, notes: [], lights: [], picks: {}, caption: '', reflections: [], writer: 0, photos: 0, classic: false, quality: 'auto', endTime: null, endDate: null });
+const fresh = () => ({ v: 1, phase: 'title', name: '', elapsed: 0, hints: 0, stage: 0, step: {}, solved: {}, hintLv: {}, notes: [], lights: [], picks: {}, caption: '', reflections: [], writer: 0, photos: 0, albumId: null, groupPhoto: null, classic: false, quality: 'auto', endTime: null, endDate: null });
 let S = fresh();
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) return Object.assign(fresh(), s); } catch (e) {} return null; }
 function save() { if (S.phase === 'title') return false; try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
-function clearSave() { try { localStorage.removeItem(KEY); } catch (e) {} }
+function clearSave() { try { localStorage.removeItem(KEY); localStorage.removeItem(PHOTO_KEY); } catch (e) {} }
 
 /* ================= 데이터 ================= */
 const PL = 1.0;                       // 받침 높이(3D 장면의 단위)
@@ -748,7 +759,11 @@ function createViewer2D(host, opts) {
   const srcOf = () => V.close ? 'assets/v2d/c_sash.webp' : (V.cam.az === 0 && V.cam.el === 12) ? `assets/v2d/l_${v2name(V.light.az)}_${V.light.el}.webp` : `assets/v2d/v_${v2name(V.cam.az)}_${v2name(V.cam.el)}.webp`;
   V.frontOnly = () => V.cam.az === 0 && V.cam.el === 12;
   function layout() { const r = host.getBoundingClientRect(), s = Math.max(40, Math.min(r.width, r.height)); img.style.width = img.style.height = s + 'px'; const z = V.close ? 1 : 1 / V.cam.zoom; img.style.transformOrigin = '55% 30%'; img.style.transform = z > 1.01 ? `scale(${z.toFixed(3)})` : 'none'; }
-  function update() { const s = srcOf(); if (img.getAttribute('src') !== s) img.src = s; layout(); note.hidden = V.frontOnly() || V.mode !== 'light'; }
+  function update() {
+    const path = srcOf(), src = window.pietaLocalViews?.[path] || path;
+    if (img.getAttribute('src') !== src) img.src = src;
+    layout(); note.hidden = V.frontOnly() || V.mode !== 'light';
+  }
   img.onerror = () => { if (!failed) { failed = true; if (opts.onFail) opts.onFail(); } };
   V.ready = new Promise(res => { img.onload = () => { failed = false; res(); if (opts.onProgress) opts.onProgress(1); }; });
   V.close = false; V.setClose = b => { V.close = !!b; update(); if (V.onChange) V.onChange('cam'); };
@@ -764,7 +779,12 @@ function createViewer2D(host, opts) {
   V.flyTo = (cam, ms, done) => { V.setCam(cam); if (done) done(); };
   V.setCandles = () => {}; V.setBlock = () => {}; V.setLamp = () => {}; V.invalidate = () => {}; V.setTier = () => {}; V.tierInfo = () => ({ ko: '2D 그림' });
   V.project2 = (nx, ny) => { const r = img.getBoundingClientRect(), hr = host.getBoundingClientRect(); return { x: (r.left - hr.left + nx * r.width) / hr.width, y: (r.top - hr.top + ny * r.height) / hr.height, front: true }; };
-  V.snapshot = () => { const c = mk(img.naturalWidth || 560, img.naturalHeight || 560); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png'); };
+  V.snapshot = () => {
+    const c = mk(img.naturalWidth, img.naturalHeight), z = V.close ? 1 : V.cam.zoom;
+    // 화면의 확대 중심(55%, 30%)에 맞춰 사진에도 같은 부분을 담는다.
+    c.getContext('2d').drawImage(img, .55 * c.width * (1 - z), .30 * c.height * (1 - z), c.width * z, c.height * z, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  };
   /* 끌기: 일정 거리마다 한 칸 */
   let down = null, accx = 0, accy = 0, moved = 0;
   const onDown = e => { box.setPointerCapture && box.setPointerCapture(e.pointerId); down = { x: e.clientX, y: e.clientY }; accx = accy = moved = 0; };
@@ -803,7 +823,7 @@ function hideLoading() { if (loadEl) { loadEl.remove(); loadEl = null; } }
 function showLoadFail(is3D) {
   if (!loadEl) loadEl = h('div', { class: 'loadbox', role: 'alert' }); loadEl.setAttribute('role', 'alert'); loadEl.innerHTML = '';
   loadEl.append(h('div', { class: 'in' }, h('div', { style: { fontFamily: 'var(--f-display)', fontSize: '1.4rem' } }, is3D ? '조각 모형을 불러오지 못했습니다' : '조각 그림을 불러오지 못했습니다'),
-    p_('인터넷 연결을 확인한 뒤 다시 시도해 주세요. 파일을 내려받아 여는 경우에는 index.html과 assets 폴더가 같은 자리에 있어야 하고, 웹 서버(또는 GitHub Pages)를 거쳐 열어야 합니다.'),
+    p_(location.protocol === 'file:' && is3D ? '파일을 직접 열었다면 아래에서 2D 화면을 선택하세요. 2D에서도 사진을 찍고 모둠 기록에 담을 수 있습니다.' : '인터넷 연결을 확인한 뒤 다시 시도해 주세요. 파일을 내려받았다면 index.html과 assets 폴더를 같은 자리에 두세요.'),
     h('div', { class: 'row', style: { justifyContent: 'center' } }, h('button', { class: 'btn primary', onclick: () => { killViewer(); ensureViewer(); afterViewer(); } }, '다시 시도'),
       is3D ? h('button', { class: 'btn', onclick: () => { S.classic = true; save(); killViewer(); ensureViewer(); afterViewer(); } }, '가벼운 2D 화면으로 하기') : null)));
   if (loadEl.parentNode !== vhost) vhost.append(loadEl);
@@ -1222,7 +1242,7 @@ function refreshRecord() {
         h('th', { scope: 'row' }, `${number}번`),
         cells.map((value, i) => h('td', { 'data-label': REFLECTION[i][1] }, value || '—'))))))
     : p_({ class: 'small' }, '아직 적은 글이 없습니다. 각자 번호를 고르고 내 생각을 적어 보세요.'));
-  if (S.caption.trim()) preview.append(p_({ class: 'group-caption' }, h('b', null, '빛의 방 · 모둠의 한 문장'), h('br'), S.caption.trim()));
+  if (S.caption.trim() && !groupPhoto()) preview.append(p_({ class: 'group-caption' }, h('b', null, '빛의 방 · 모둠의 한 문장'), h('br'), S.caption.trim()));
 }
 function reflectionEditor(pane) {
   const fields = h('div', { class: 'stack' }), status = p_({ class: 'small muted', role: 'status' });
@@ -1335,7 +1355,7 @@ function openTeacher() {
       h('div', null, h('h3', null, '수업 흐름 (50분)'), h('ul', null,
         h('li', null, '도입 5분: 교실 불을 끄고 손전등으로 석고상이나 구겨진 종이를 여러 방향에서 비춰 봅니다. “어느 쪽 빛에서 가장 울퉁불퉁해 보이나?”만 묻습니다. 모둠 이름을 정합니다.'),
         h('li', null, '게임 20~25분 동안 조작하는 학생과 단서를 말하는 학생이 역할을 바꿉니다. 1·2단계에서 각자 한 줄씩 장면을 고르고 서로의 근거를 들어 봅니다. 같은 장면을 골라도 됩니다. 선택은 채점하지 않으며 건너뛸 수 있습니다.'),
-        h('li', null, '빛의 방에서는 5~10분 동안 앞서 고른 장면을 다시 보고, 함께 남길 한 장을 정합니다. 촬영 전에 한 문장을 입력하면 사진에 함께 담깁니다.'),
+        h('li', null, '빛의 방에서는 5~10분 동안 앞서 고른 장면을 다시 보고, 함께 남길 한 장을 정합니다. 고른 이유를 한 문장으로 쓰고 ‘이 장면을 모둠 기록에 담기’를 누릅니다. 여러 장을 찍었다면 아래 사진 중 하나를 골라도 됩니다.'),
         h('li', null, '정리 10분 동안 ‘탈출 기록’에서 각자 대화 전후의 생각을 정리하고, 모둠끼리 사진과 글을 견주어 봅니다. ‘내가 놓는 빛’으로 학교나 동네의 조형물 감상까지 이어 갑니다.'))),
       h('details', null, h('summary', null, '단계별 퍼즐과 정답 펼치기 (학생 열람 주의)'),
         h('div', { class: 'scroll', style: { marginTop: '10px' } }, h('table', null, h('thead', null, h('tr', null, ['단계', '퍼즐', '핵심 개념', '정답'].map(x => h('th', null, x)))), h('tbody', null, rows.map(r => h('tr', null, r.map(x => h('td', null, x))))))),
@@ -1358,10 +1378,10 @@ function openTeacher() {
       h('div', null, h('h3', null, '평가와 성찰'), h('ul', null,
         h('li', null, '모둠 안에서 1~4번을 정합니다. 게임 중 ‘수첩 → 내 생각’에 처음 해석을 적고, 친구가 짚은 부분을 다시 본 뒤 같은 번호에 친구의 말과 자신의 생각을 이어 씁니다. 작성은 선택입니다.'),
         h('li', null, '엔딩의 ‘친구와 나눈 생각’에서 자기 번호를 골라 글을 고치거나 ‘내 탈출 기록 내려받기’로 제출용 이미지를 저장합니다. 한 기기에서 서로의 글을 볼 수 있으니 실명 대신 번호를 사용하세요.'),
-        h('li', null, '‘모둠원 생각 비교하기’를 펼치면 각자가 친구의 어떤 말에 주목했는지 비교할 수 있습니다. ‘모둠 탈출 기록 내려받기’를 누르면 글을 쓴 모둠원들의 생각과 ‘빛의 방’에서 적은 한 문장을 PNG 한 장으로 저장합니다.'),
+        h('li', null, '‘모둠원 생각 비교하기’를 펼치면 각자가 친구의 어떤 말에 주목했는지 비교할 수 있습니다. ‘모둠 탈출 기록 내려받기’를 누르면 생각 비교표와 모둠이 고른 사진, 빛의 방향과 시점, 마지막에 적은 한 문장이 PNG 한 장에 담깁니다. 사진을 바꾸거나 빼도 됩니다.'),
         h('li', null, '친구의 말이 작품의 어느 부분을 다시 보게 했는지, 그 관찰로 해석을 어떻게 다듬었는지 살펴보세요. 처음 생각을 유지하면서 그 근거가 더 구체적이 된 경우도 의미 있는 성찰입니다.'),
         h('li', null, '모둠이 사진을 고를 때 친구의 관찰을 듣고 해석을 어떻게 다듬었는지 들어 보세요. ‘내가 놓는 빛’에서는 빛이나 시점에 따라 조형물이 달라 보이는 까닭을 양감이나 윤곽을 들어 설명하는지 살펴보세요.'),
-        h('li', null, '입력한 이름과 진행 상황, 개인별 글은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
+        h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
         h('li', null, '색에만 기대는 정보는 없습니다. 움직임 줄이기 설정을 켠 기기에서는 시점이 미끄러지지 않고 바로 바뀝니다. 소리는 쓰지 않습니다.'),
@@ -1403,6 +1423,77 @@ function renderGame() { gameFrame(() => { V.setCandles(Object.keys(S.solved).len
 /* ---------- 빛의 방 ---------- */
 const PRESETS = [['스치는 빛', { az: 82, el: 18 }], ['부드러운 빛', { az: 20, el: 30 }], ['내리는 빛', { az: 10, el: 72 }], ['왼쪽 창의 빛', { az: -55, el: 42 }]];
 let photos = [];
+const groupPhoto = () => photos.find(p => p.id === S.groupPhoto);
+function restorePhotos() {
+  photos = [];
+  if (!S.albumId) return;
+  try {
+    const album = JSON.parse(localStorage.getItem(PHOTO_KEY));
+    if (album?.id === S.albumId && Array.isArray(album.photos)) {
+      photos = album.photos.filter(p => p?.src?.startsWith('data:image/jpeg;base64,')).slice(0, 5);
+    }
+  } catch {}
+  if (S.groupPhoto && !groupPhoto()) toast('고른 사진을 불러오지 못했습니다. 빛의 방에서 다시 골라 주세요.');
+}
+function savePhotos() {
+  // 글을 쓸 때마다 사진을 다시 저장하지 않도록 게임 기록과 분리한다.
+  if (!S.albumId) S.albumId = String(Date.now());
+  photos = photos.filter((p, i) => i < 4 || p.id === S.groupPhoto);
+  try {
+    localStorage.setItem(PHOTO_KEY, JSON.stringify({ id: S.albumId, photos }));
+    return true;
+  } catch { return false; }
+}
+function photoInfo(photo) {
+  return [`빛 ${azKo(photo.light.az)} · 높이 ${Math.round(photo.light.el)}°`,
+    `시점 ${azKo(photo.cam.az)} · 높이 ${Math.round(photo.cam.el)}°`];
+}
+function choosePhoto(id) {
+  S.groupPhoto = id;
+  const saved = save();
+  renderPhotoChoice();
+  const picker = $('#photo-choice');
+  if (!inLightRoom) refreshRecord();
+  const btn = !inLightRoom ? picker?.querySelector('summary') : picker?.querySelector(`[data-shot="${id}"]`) || picker?.querySelector('[data-shot]');
+  btn?.focus();
+  toast(!saved ? '선택을 저장하지 못했습니다. 창을 닫기 전에 기록을 내려받으세요.'
+    : id ? `${id}번 사진을 모둠 기록에 담았습니다.` : '모둠 기록에서 사진을 뺐습니다.');
+}
+function renderPhotoChoice() {
+  const box = $('#photo-choice');
+  if (!box) return;
+  const selected = groupPhoto(), ending = !inLightRoom;
+  box.replaceChildren();
+  if (ending) {
+    if (selected) {
+      box.append(h('figure', { class: 'group-shot' },
+        h('img', { id: 'group-image', src: selected.src, alt: `모둠이 고른 사진 ${selected.id}. ${photoInfo(selected).join(', ')}` }),
+        h('figcaption', null, h('b', null, '빛의 방 · 모둠이 고른 한 장'),
+          S.caption.trim() ? p_(S.caption.trim()) : null, ...photoInfo(selected).map(t => p_({ class: 'small' }, t)))));
+    } else if (!photos.length) {
+      box.append(h('button', { class: 'btn', type: 'button', onclick: enterLightRoom }, '빛의 방에서 사진 담기'));
+    }
+  }
+  if (!photos.length) return;
+  const choices = h('div', { id: 'photo-strip', class: 'photo-strip', role: 'group', 'aria-label': '모둠 기록에 넣을 사진 고르기' },
+    photos.map(photo => {
+      const chosen = photo === selected;
+      return h('button', { type: 'button', 'data-shot': photo.id, 'aria-pressed': String(chosen),
+        'aria-label': `사진 ${photo.id}, ${photoInfo(photo).join(', ')}`, onclick: () => choosePhoto(photo.id) },
+        h('img', { src: photo.src, alt: '' }), h('span', null, `${chosen ? '✓ ' : ''}사진 ${photo.id}${chosen ? ' · 선택' : ''}`));
+    }));
+  const removeButton = selected ? h('button', { class: 'btn', type: 'button', 'data-act': 'unpick', onclick: () => choosePhoto(null) }, '기록에서 사진 빼기') : null;
+  if (ending) {
+    const details = h('details', null, h('summary', null, selected ? '사진 바꾸기' : '모둠 기록에 넣을 사진 고르기'), choices);
+    box.append(details);
+  } else {
+    box.append(h('b', null, '모둠 기록에 담을 사진'), p_({ class: 'small muted' }, '사진을 눌러 함께 고른 한 장을 표시하세요. 모둠 기록에는 마지막으로 적은 문장이 함께 담깁니다.'), choices);
+  }
+  if (removeButton) box.append(removeButton);
+}
+function enterLightRoom() {
+  inLightRoom = true; render(); window.scrollTo(0, 0);
+}
 function recallScenes() {
   const rows = [];
   for (const key of ['light', 'around']) {
@@ -1414,14 +1505,27 @@ function recallScenes() {
   if (!rows.length) return explore('전시할 사진을 한 장 고른다면?', '한 명이 빛을 놓고, 친구는 그 빛에서 눈에 띄는 곳을 짚어 보자. 역할을 바꿔 본 뒤 한 장면을 함께 정하자.');
   return h('div', { class: 'compare' }, explore('우리가 고른 장면', '친구의 설명을 듣고 다시 보자. 빛은 정면에서, 시점은 같은 조명에서 비교할 수 있다. 전시할 한 장에 무엇을 담고 싶어졌을까?'), rows);
 }
-function takePhoto() {
+function takePhoto(forGroup) {
   const picture = !V.is3D && V.canvas.querySelector('img');
   if (!V.loaded || (picture && (!picture.complete || !picture.naturalWidth))) return toast('장면이 나타나면 다시 찍어 주세요.');
   const caption = S.caption.trim().replace(/\s+/g, ' '), session = S;
   const light = !V.is3D && !V.frontOnly() ? { az: 45, el: 40 } : { ...V.light };
-  const im = new Image();
+  const cam = { az: V.cam.az, el: V.cam.el }, im = new Image();
+  im.onerror = () => toast('사진을 만들지 못했습니다. 장면을 확인하고 다시 찍어 주세요.');
   im.onload = () => {
     if (session !== S) return;
+    const scale = Math.min(1, 1080 / im.width, 900 / im.height);
+    const copy = mk(Math.round(im.width * scale), Math.round(im.height * scale));
+    copy.getContext('2d').drawImage(im, 0, 0, copy.width, copy.height);
+    const id = ++S.photos;
+    photos.unshift({ id, cam, light, src: copy.toDataURL('image/jpeg', .9) });
+    if (forGroup) S.groupPhoto = id;
+    const stored = savePhotos(), saved = save();
+    if (inLightRoom) renderPhotoChoice();
+    else if (S.phase === 'end') renderEnding();
+    if (!stored || !saved) toast('사진을 브라우저에 저장하지 못했습니다. 창을 닫기 전에 모둠 기록을 내려받아 주세요.');
+    else toast(forGroup ? '이 장면을 모둠 기록에 담았습니다.' : '사진을 내려받았습니다. 아래에서 모둠 사진을 고를 수 있습니다.');
+    if (forGroup) return;
     const w = Math.min(1600, im.width), hh = Math.round(im.height * w / im.width), bar = Math.max(44, Math.round(w * .05)), c = mk(w, hh + bar), x = c.getContext('2d');
     const font = `${Math.round(bar * .4)}px "Gowun Dodum", sans-serif`, lines = [];
     x.font = font;
@@ -1441,8 +1545,7 @@ function takePhoto() {
     x.fillText(`피에타의 빛 · ${S.name || '이름 없는 모둠'} · 빛 ${azKo(light.az)}, 높이 ${Math.round(light.el)}°`, padding, footer + bar * (compact ? .4 : .5), compact ? w - padding * 2 : w * .55);
     x.fillStyle = '#b3ab9d'; x.font = `${Math.round(bar * .28)}px "Gowun Dodum", sans-serif`; x.textAlign = compact ? 'left' : 'right';
     x.fillText('3D 모형: Sujesh Nair, CC BY 4.0 (고쳐 씀) · 원작: 미켈란젤로', compact ? padding : w - padding, footer + bar * (compact ? .95 : .5), compact ? w - padding * 2 : w * .38);
-    const out = c.toDataURL('image/jpeg', .9); S.photos = (S.photos || 0) + 1; save(); photos.unshift(out); photos = photos.slice(0, 4);
-    const a = h('a', { href: out, download: `pieta-light-${S.photos}.jpg` }); document.body.append(a); a.click(); a.remove(); toast('사진을 내려받았습니다.'); const st = $('#photo-strip'); if (st) { st.innerHTML = ''; photos.forEach((p, i) => st.append(h('img', { src: p, alt: `찍은 사진 ${i + 1}` }))); }
+    const a = h('a', { href: c.toDataURL('image/jpeg', .9), download: `pieta-light-${id}.jpg` }); document.body.append(a); a.click(); a.remove();
   };
   try { im.src = V.snapshot(); } catch { toast('사진을 저장할 수 없습니다. 웹에서 게임을 열거나 화면을 캡처해 주세요.'); }
 }
@@ -1458,10 +1561,12 @@ function renderLightRoom() {
       h('div', { class: 'fact' }, h('label', { for: 'caption' }, '사진에 담을 한 문장 (선택 · 80자)'),
         p_({ class: 'small muted', id: 'caption-help' }, '친구의 말을 듣고 새로 보인 부분을 짚어, 이 장면을 함께 고른 까닭을 적어 보자.'),
         h('textarea', { id: 'caption', class: 'caption', rows: '3', maxlength: '80', 'aria-describedby': 'caption-help', placeholder: '우리는 …이 보여서 이 장면을 골랐다.', oninput: e => { S.caption = e.target.value; save(); } }, S.caption)),
-      h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'photo', onclick: takePhoto }, '사진 찍기 (내려받기)'),
-      h('div', { class: 'photo-strip', id: 'photo-strip' }, photos.map((p, i) => h('img', { src: p, alt: `찍은 사진 ${i + 1}` }))),
-      p_({ class: 'small muted' }, '사진에는 입력한 문장과 모형의 출처가 함께 찍힙니다. 사진과 문장은 이 기기에만 저장됩니다.'),
-      h('button', { class: 'btn wide', type: 'button', 'data-act': 'leave2', onclick: () => { inLightRoom = false; render(); } }, '탈출 기록으로 돌아가기')));
+      h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'group-photo', onclick: () => takePhoto(true) }, '이 장면을 모둠 기록에 담기'),
+      h('button', { class: 'btn wide', type: 'button', 'data-act': 'photo', onclick: () => takePhoto(false) }, '사진 찍기 (내려받기)'),
+      h('div', { class: 'photo-choice', id: 'photo-choice' }),
+      p_({ class: 'small muted' }, '최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 남습니다. ‘사진 찍기’를 누르면 문장과 출처가 담긴 사진을 따로 내려받습니다.'),
+      h('button', { class: 'btn wide', type: 'button', 'data-act': 'leave2', onclick: () => { inLightRoom = false; render(); $('.cert').scrollIntoView(); } }, '탈출 기록으로 돌아가기')));
+    renderPhotoChoice();
   });
 }
 
@@ -1525,7 +1630,17 @@ function downloadRecord() {
 }
 
 /* 모둠원별로 가장 긴 칸에 맞춰 행 높이를 먼저 정한다. */
-function downloadGroupRecord() {
+async function downloadGroupRecord() {
+  const selected = groupPhoto(), image = $('#group-image');
+  if (selected) {
+    try {
+      if (!image.complete) await image.decode();
+      if (!image.naturalWidth) throw new Error();
+    } catch {
+      toast('선택한 사진을 불러오지 못했습니다. 사진을 다시 고르거나 기록에서 빼 주세요.'); return;
+    }
+    if (groupPhoto() !== selected || !image.isConnected) return;
+  }
   const width = 2160, pad = 84, tableWidth = width - 2 * pad, numberWidth = 144;
   const column = (tableWidth - numberWidth) / REFLECTION.length, inset = 30, lineHeight = 49;
   const start = pad + numberWidth, tableTop = 372, headerHeight = 94;
@@ -1536,9 +1651,13 @@ function downloadGroupRecord() {
     const height = Math.max(2, ...lines.map(cell => cell.length)) * lineHeight + 56;
     return { number, lines, height };
   });
-  const caption = wrapRecordText(ctx, S.caption.trim(), tableWidth - 2 * inset);
+  const frameWidth = 968, gap = 56, copyX = pad + frameWidth + gap;
+  const copyWidth = width - pad - gap - copyX;
+  const caption = wrapRecordText(ctx, S.caption.trim(), selected ? copyWidth : tableWidth - 2 * inset);
+  const frameHeight = selected ? Math.max(680, 350 + caption.length * lineHeight) : 0;
+  const footerHeight = selected ? frameHeight + 42 : caption.length ? 110 + lineHeight * caption.length : 0;
   const bodyHeight = rows.length ? rows.reduce((sum, row) => sum + row.height, 0) : 140;
-  canvas.height = tableTop + headerHeight + bodyHeight + (caption.length ? 110 + lineHeight * caption.length : 0) + pad;
+  canvas.height = tableTop + headerHeight + bodyHeight + footerHeight + pad;
   const ink = '#26221d', gold = '#855616', rule = '#cfc5b3', paper = '#f4efe5';
   function fill(x, y, w, height, color) {
     ctx.fillStyle = color; ctx.fillRect(x, y, w, height);
@@ -1585,7 +1704,20 @@ function downloadGroupRecord() {
     y += height;
     fill(pad, y - 2, tableWidth, 2, rule);
   }
-  if (caption.length) {
+  if (selected) {
+    y += 42;
+    fill(pad, y, tableWidth, frameHeight, ink);
+    fill(pad, y, frameWidth, frameHeight, '#0d0c0b');
+    const scale = Math.min(frameWidth / image.naturalWidth, frameHeight / image.naturalHeight);
+    const w = image.naturalWidth * scale, h = image.naturalHeight * scale;
+    ctx.drawImage(image, pad + (frameWidth - w) / 2, y + (frameHeight - h) / 2, w, h);
+    text('빛의 방  ·  모둠이 고른 한 장', copyX, y + 86, 38, '#f0c97e');
+    caption.forEach((line, j) => text(line, copyX, y + 178 + j * lineHeight, 34, paper, 'left', copyWidth));
+    const bottom = y + frameHeight;
+    fill(copyX, bottom - 204, copyWidth, 2, '#695d4b');
+    photoInfo(selected).forEach((line, j) => text(line, copyX, bottom - 149 + j * 44, 29, paper));
+    text('3D 모형  Sujesh Nair · CC BY 4.0 (고쳐 씀)   /   원작  미켈란젤로', copyX, bottom - 45, 24, '#cfc5b3', 'left', copyWidth);
+  } else if (caption.length) {
     text('빛의 방  ·  모둠의 한 문장', pad + inset, y + 72, 30, gold);
     caption.forEach((line, j) => text(line, pad + inset, y + 131 + j * lineHeight, 34, ink));
   }
@@ -1597,7 +1729,7 @@ function renderEnding() {
   V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(5); V.setLamp(false); V.mode = 'cam'; V.setLight({ az: -40, el: 38, power: 1 }, true); V.setCam({ az: 0, el: V.is3D ? 2 : 12, zoom: 1, px: 0, py: 0 }, true);
   app.append(h('main', { class: 'ending' },
     h('div', null, h('div', { class: 'kicker' }, 'Pietà · 1498–1499'), h('h1', null, '다섯 촛불이 켜지고, 문이 열렸다')), pic,
-    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'lightroom', onclick: () => { inLightRoom = true; render(); window.scrollTo(0, 0); } }, '빛의 방으로 들어가기'),
+    h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'lightroom', onclick: enterLightRoom }, '빛의 방으로 들어가기'),
       h('button', { class: 'btn', type: 'button', onclick: () => { const cert = $('.cert'); cert.focus({ preventScroll: true }); cert.scrollIntoView({ block: 'start' }); } }, '탈출 기록 · 내 생각 보기')),
     h('div', { class: 'epi' },
       p_('경당의 문이 열리고 새벽빛이 들어온다. 등 하나로 비추던 조각이 이번에는 창에서 오는 빛을 받는다. 빛이 달라지자 조각도 다시 달라 보인다.'),
@@ -1612,15 +1744,16 @@ function renderEnding() {
           h('button', { class: 'btn', type: 'button', 'data-act': 'record', onclick: downloadRecord }, '내 탈출 기록 내려받기'))),
       h('section', { class: 'group-record', 'aria-label': '모둠 탈출 기록' },
         h('details', null, h('summary', { id: 'group-count' }), h('div', { id: 'group-preview' })),
+        h('div', { id: 'photo-choice', class: 'photo-choice' }),
         h('button', { class: 'btn primary', type: 'button', 'data-act': 'group-record', onclick: downloadGroupRecord }, '모둠 탈출 기록 내려받기'),
-        p_({ class: 'small' }, '한 칸이라도 쓴 모둠원 모두의 글과 ‘빛의 방’에서 적은 한 문장을 이미지 한 장으로 저장합니다. 기록은 자동으로 전송되지 않습니다.'))),
+        p_({ class: 'small' }, '모둠원들의 글, ‘빛의 방’에서 고른 사진과 마지막에 적은 한 문장을 이미지 한 장으로 저장합니다. 사진은 생략할 수 있습니다.'))),
     h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '수업 정리 · 내가 놓는 빛'),
       p_('학교나 동네에서 동상, 건물 모서리, 석고상처럼 입체로 된 대상을 하나 고르세요. 「피에타」의 옷주름이나 두 사람의 윤곽을 떠올려 보세요. 언제, 어디에서 보면 그 대상의 특징이 잘 드러날까요?'),
       p_('빛과 보는 자리 중 하나만 바꾸어 두 번 관찰하세요. 예상한 모습과 실제로 보인 차이, 그 까닭을 세 문장으로 쓰세요. 오늘 배운 낱말(스치는 빛, 양감, 윤곽, 정면, 삼각형 구도) 가운데 둘 이상을 넣습니다.'),
       p_('친구의 글을 읽고, 친구가 발견한 특징을 더 잘 보여 줄 빛이나 자리를 한 문장으로 권해 주세요.')),
     h('div', { class: 'fact' }, h('span', { class: 'lbl' }, '화면 속 조각에 대하여'), creditBlock()),
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: () => openNotebook('notes') }, '수첩 보기'), h('button', { class: 'btn', type: 'button', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정'), resetButton())));
-  refreshRecord();
+  refreshRecord(); renderPhotoChoice();
 }
 
 /* ---------- 시작 화면 ---------- */
@@ -1630,7 +1763,7 @@ function renderTitle() {
   const hero = h('div', { class: 'hero' }); mountViewer(hero, false);
   V.onChange = null; V.onTap = null; V.setBlock(null); V.setCandles(0); V.setLamp(false); V.mode = 'cam'; V.setLight({ az: 45, el: 40, power: 1 }, true); V.setCam({ az: 0, el: V.is3D ? 4 : 12, zoom: 1, px: 0, py: 0 }, true);
   const saved = load(), resumable = saved && saved.phase !== 'title';
-  const start = () => { const cl = S.classic, q = S.quality; S = fresh(); photos = []; S.classic = cl; S.quality = q; S.name = draftName.trim().slice(0, 24); S.phase = 'play'; save(); render(); window.scrollTo(0, 0); };
+  const start = () => { const cl = S.classic, q = S.quality; clearSave(); S = fresh(); photos = []; S.classic = cl; S.quality = q; S.name = draftName.trim().slice(0, 24); S.phase = 'play'; save(); render(); window.scrollTo(0, 0); };
   const inp = h('input', { id: 'name', type: 'text', maxlength: '24', autocomplete: 'off', placeholder: '예: 3모둠 카라라', value: draftName, oninput: e => { draftName = e.target.value; }, onkeydown: e => { if (e.key === 'Enter') start(); } });
   app.append(h('main', { class: 'title' }, hero,
     h('div', { class: 'side' },
@@ -1641,7 +1774,7 @@ function renderTitle() {
       h('div', { class: 'facts-line' }, h('span', null, h('b', null, '5'), ' 단계'), h('span', null, h('b', null, '20'), ' 분 안팎'), h('span', null, h('b', null, '2~4'), ' 명 모둠'), h('span', null, '고등학교 미술 감상')),
       h('div', { class: 'start-card' },
         h('label', { for: 'name' }, '이름 또는 모둠 이름 (선택)'), inp,
-        resumable ? h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'resume', onclick: () => { S = saved; render(); window.scrollTo(0, 0); } }, saved.phase === 'end' ? '탈출 기록 다시 보기' : `이어서 하기 · ${STAGES[Math.min(saved.stage, 4)].n}단계`) : null,
+        resumable ? h('button', { class: 'btn primary wide', type: 'button', 'data-act': 'resume', onclick: () => { S = saved; restorePhotos(); render(); window.scrollTo(0, 0); } }, saved.phase === 'end' ? '탈출 기록 다시 보기' : `이어서 하기 · ${STAGES[Math.min(saved.stage, 4)].n}단계`) : null,
         h('button', { class: 'btn wide' + (resumable ? '' : ' primary'), type: 'button', 'data-act': 'start', onclick: start }, resumable ? '처음부터 새로 하기' : '경당에 들어가기'),
         h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', 'data-act': 'teacher', onclick: openTeacher }, '교사용 안내 · 정답'), h('button', { class: 'btn', type: 'button', onclick: openSettings }, '설정')),
         h('div', { class: 'tiny' }, V.is3D ? '조각을 끌어 돌려 볼 수 있습니다. ' : '이 기기에서는 가벼운 2D 화면으로 진행합니다. ', '진행 기록은 이 기기에만 저장됩니다.')),
@@ -1659,7 +1792,10 @@ function render() {
 setInterval(() => { if (S.phase !== 'play' || document.hidden) return; S.elapsed++; const c = $('#clock'); if (c) c.textContent = fmt(S.elapsed); if (S.elapsed % 5 === 0) save(); }, 1000);
 window.addEventListener('pagehide', save);
 { const sv = load(); if (sv) { S.classic = !!sv.classic; S.quality = sv.quality || 'auto'; } }
-render();
+// 파일로 연 그림은 브라우저가 캔버스 내보내기를 막으므로 이때만 같은 그림을 데이터 URL로 읽는다.
+if (location.protocol === 'file:') {
+  document.head.append(h('script', { src: 'assets/v2d-local.js', onload: render, onerror: render }));
+} else render();
 })();
 </script>
 </body>
