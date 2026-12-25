@@ -121,6 +121,19 @@ a{color:var(--gold)}
 .vhost svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vhost svg.ov .hd{pointer-events:auto;cursor:grab;touch-action:none}
 .vhost .v2note{position:absolute;left:8px;top:8px;font-size:.78rem;color:var(--muted);background:rgba(7,6,5,.7);padding:3px 8px;border-radius:6px}
+/* 왼쪽 높은 창에서 들어온 빛이 공기 중에 흩어지는 모습. 밝은 대리석에는 빛줄기가 거의 겹치지 않는다. */
+.daybreak{isolation:isolate}
+.daybreak::after{
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:var(--dawn);
+  background:
+    radial-gradient(ellipse 80% 98% at -5% -8%,#fffbe6 0%,#ffd7a388 31%,#ffc58226 60%,transparent 90%),
+    conic-gradient(from 90deg at -23% -24%,transparent 12deg,#ffefcf14 16deg,transparent 19deg,
+      #ffe5ad38 24deg,#ffedc833 25deg,transparent 27deg,#ffe5bd11 29deg,#fff1ce3b 34deg,
+      transparent 39deg,#ffdfa22b 41deg,transparent 42deg,#ffedc91c 47deg,transparent 57deg),
+    linear-gradient(138deg,#ffd9aa33,#ffce9614 42%,#a7cafa10 83%);
+  mask-image:radial-gradient(ellipse farthest-corner at 0 0,#000 calc(20% * var(--dawn)),transparent calc(46% + 58% * var(--dawn)));
+}
+.daybreak .v2frame img,.daybreak .orbit-film{filter:brightness(calc(1 + .11 * var(--dawn))) contrast(calc(1 - .096 * var(--dawn)))}
 .loadbox{position:absolute;inset:0;display:grid;place-items:center;background:rgba(7,6,5,.86);z-index:3;padding:16px;text-align:center}
 .loadbox .in{display:grid;gap:12px;max-width:420px;justify-items:center}
 .bar{width:min(300px,70vw);height:6px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -739,6 +752,17 @@ function createViewer3D(host, opts) {
   key.target.position.copy(TARGET); scene.add(key, key.target);
   const hemi = new T.HemisphereLight(0x7f8aa6, 0x6a5038, .2); scene.add(hemi);
   const bounce = new T.DirectionalLight(0x9eabc4, .10); scene.add(bounce);      // 벽에서 되비치는 빛(그림자 없음)
+  // 학생이 옮긴 등과 별개로, 왼쪽 벽에서 조각과 발밑으로 퍼지는 창의 빛.
+  const sun = new T.SpotLight(0xffdfb0, 0, 0, .12, .9, 0);
+  sun.position.set(-5.5, 5.85, 1.2); sun.visible = false; scene.add(sun, sun.target);
+  V.setDawn = level => {
+    sun.visible = level > 0;
+    sun.target.position.set(-1.9 + 2 * level, 3.9 - 2.15 * level, -.9 + level);
+    sun.angle = .12 + .42 * level;
+    sun.intensity = .4 * level;
+    hemi.intensity = .2 + .11 * level;
+    dirty = true;
+  };
   const lamp = new T.Sprite(keep(new T.SpriteMaterial({ map: tGlow, blending: T.AdditiveBlending, depthWrite: false, transparent: true, opacity: .9 }))); lamp.scale.set(.5, .5, 1); scene.add(lamp);
 
   /* ----- 돌덩이(5단계) ----- */
@@ -1670,7 +1694,7 @@ function openTeacher() {
         h('li', null, '입력한 이름과 진행 상황, 개인별 글, 최근 사진 네 장과 모둠이 고른 사진은 이 브라우저에만 자동 저장합니다. 다음 모둠에 기기를 넘기기 전에 필요한 파일을 내려받고 ‘설정 → 처음부터 다시’로 기록을 지워 주세요. 내려받은 파일은 기기에 남습니다.'))),
       h('div', null, h('h3', null, '접근성과 기기'), h('ul', null,
         h('li', null, '모든 조작에 단추와 키보드 방법이 있습니다(조각 화면: 화살표 · Shift+화살표 · + −, 삼각형의 점: 화살표, 자물쇠: 위아래 화살표나 숫자). 4단계에서 조각을 누르기 어려우면 ‘목록에서 고르기’를 씁니다.'),
-        h('li', null, '퍼즐을 풀 때마다 심지에서 작은 불꽃이 피어나 서서히 밝아집니다. 빛의 방에서는 다섯 촛불이 은은하게 일렁입니다. 설정에서 ‘퍼즐과 빛의 방에서 촛불 흔들기’를 끄면 촛불이 바로 켜지고 움직이지 않습니다.'),
+        h('li', null, '퍼즐을 풀 때마다 심지에서 작은 불꽃이 피어나고, 다섯 번째 촛불이 켜지면 경당에 새벽빛이 퍼집니다. 설정에서 ‘퍼즐과 빛의 방에서 촛불 흔들기’를 끄면 촛불과 새벽빛이 바로 밝아지고 불꽃이 움직이지 않습니다.'),
         h('li', null, '시작 화면과 탈출 기록 화면에서 시점과 빛의 방향이 천천히 바뀝니다. 조각 왼쪽 위의 버튼으로 움직임을 멈추거나 다시 재생할 수 있습니다. 기기에서 움직임 줄이기를 켜면 자동 회전과 촛불의 움직임이 꺼진 상태로 시작합니다.'),
         h('li', null, '색에만 기대는 정보는 없고, 소리는 쓰지 않습니다.'),
         h('li', null, '느린 기기에서는 화질을 저절로 낮춥니다. 그래도 끊기면 설정에서 ‘가벼운 2D 화면으로 보기’를 쓰세요. WebGL이 없는 기기는 자동으로 2D 화면이 됩니다. 처음 열 때 3D 모형(약 3MB)을 내려받습니다.'))),
@@ -1685,6 +1709,19 @@ function openTeacher() {
 
 /* ---------- 게임 화면의 틀 ---------- */
 let releaseMotion = null, sceneFlames = !RM, candlePhase = 0;
+// 다섯 번째 불꽃이 자란 뒤 시작한다. 곧장 탈출해도 남은 빛의 변화는 기록 화면에서 이어진다.
+let dawnProgress = 1;
+function paintDawn(view, frame, progress) {
+  const level = progress * progress * (3 - 2 * progress);
+  frame.classList.toggle('daybreak', level > 0);
+  if (level) frame.style.setProperty('--dawn', level);
+  else frame.style.removeProperty('--dawn');
+  view.setDawn?.(level);
+}
+function advanceDawn(view, frame, ms) {
+  dawnProgress = Math.min(1, dawnProgress + ms / 4400);
+  paintDawn(view, frame, dawnProgress);
+}
 function stopMotion() {
   if (releaseMotion) { releaseMotion(); releaseMotion = null; }
 }
@@ -1712,6 +1749,10 @@ function syncCandles(ignite = false) {
   stopMotion();
   const icons = topEl.querySelectorAll('.candles .lit');
   let ignition = ignite && sceneFlames && !RM ? 0 : 1;
+  const final = !inLightRoom && icons.length === STAGES.length;
+  if (!final || !sceneFlames || RM) dawnProgress = 1;
+  else if (ignite) dawnProgress = 0;
+  if (final) paintDawn(V, vhost, dawnProgress);
   function draw() {
     const lit = V.setCandles(icons.length, candlePhase, ignition);
     icons.forEach((el, i) => setFlameStyle(el, lit[i]));
@@ -1726,6 +1767,7 @@ function syncCandles(ignite = false) {
     if (!last) last = now;
     if (now - last < 1000 / 30 - 1) return;
     const dt = Math.min(now - last, 80);
+    if (final && ignition === 1 && dawnProgress < 1) advanceDawn(V, vhost, dt);
     ignition = Math.min(1, ignition + dt / 1200);
     candlePhase = (candlePhase + dt * TAU / 32000) % TAU;
     last = now;
@@ -1745,6 +1787,7 @@ function renderTop({ ignite = false } = {}) {
 function mountViewer(parent, withOv) {
   stopMotion();
   ensureViewer(); parent.append(vhost);
+  paintDawn(V, vhost, 0);
   if (ovEl) ovEl.remove(); ovEl = null;
   if (withOv) { ovEl = h('svg', { class: 'ov', 'aria-hidden': 'false' }); vhost.append(ovEl); }
   if (loadEl) vhost.append(loadEl);
@@ -2074,7 +2117,7 @@ function renderEnding() {
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'button', 'data-act': 'lightroom', onclick: enterLightRoom }, '빛의 방으로 들어가기'),
       h('button', { class: 'btn', type: 'button', onclick: () => { const cert = $('.cert'); cert.focus({ preventScroll: true }); cert.scrollIntoView({ block: 'start' }); } }, '탈출 기록 · 내 생각 보기')),
     h('div', { class: 'epi' },
-      p_('경당의 문이 열리고 새벽빛이 들어온다. 등 하나로 비추던 조각이 이번에는 창에서 오는 빛을 받는다. 빛이 달라지자 조각도 다시 달라 보인다.'),
+      p_('경당의 문이 열렸다. 왼쪽 창에서 들어온 새벽빛이 조각을 감싼다. 등 하나로 비췄을 때와 비교해 보자. 마리아의 눈가와 옷주름에서 어떤 그림자가 옅어졌을까?'),
       p_('오늘 익힌 것은 조각을 보는 다섯 가지 방법이다. 빛을 옮겨 덩어리를 읽고, 돌아가며 윤곽을 견주고, 전체의 큰 꼴을 찾고, 남은 글자를 읽고, 돌덩이에서 형상이 나온 과정을 거꾸로 짚어 보았다.'),
       p_('이 조각은 1972년에 망치로 공격받아 마리아의 팔과 얼굴 일부가 부서졌고, 복원을 거쳐 지금은 유리벽 뒤에 놓여 있다. 오백 년 넘게 남은 돌도 지키는 사람이 있어야 남는다.')),
     h('section', { class: 'cert', tabindex: '-1', 'aria-label': '탈출 기록' }, h('span', { class: 'stamp', 'aria-hidden': 'true' }, 'LUX · PIETATIS'), h('h2', { class: 'head' }, '탈출 기록'),
@@ -2115,6 +2158,9 @@ function resetFrontView(view, scene, forOrbit) {
 }
 function animateOrbit(hero, view, scene) {
   view.onChange = null; view.onTap = null; view.mode = 'cam';
+  const ending = scene === ENDING_SCENE;
+  if (!ending || !orbitEnabled) dawnProgress = 1;
+  if (ending) paintDawn(view, hero, dawnProgress);
   // 2D 감상 영상에는 촛불이 이미 그려져 있다.
   view.setBlock(null); view.setCandles(view.is3D ? scene.candles : 0); view.setLamp(false);
   resetFrontView(view, scene, true);
@@ -2163,6 +2209,7 @@ function animateOrbit(hero, view, scene) {
     const dt = Math.min((now - prev) / 1000, .08); prev = now;
     const move = orbitEnabled && view.loaded && visible && !document.hidden && now >= resumeAt &&
       !hero.matches(':active') && !document.activeElement?.matches('input,textarea') && $('#overlay').hidden;
+    if (ending && move && dawnProgress < 1) advanceDawn(view, hero, dt * 1000);
     if (film && running !== move) {
       running = move;
       if (move) {
